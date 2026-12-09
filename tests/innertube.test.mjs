@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isLocalDevProxy } from '../src/engine/net.js';
 import {
   fastResolvePlayer,
   searchVideos,
@@ -71,6 +72,12 @@ test('fastResolvePlayer flags needsFallback for Made-For-Kids UNPLAYABLE respons
   const res = await fastResolvePlayer('dQw4w9WgXcQ', { request: mockRequest, storage: memStorage() });
   assert.equal(res.ok, false);
   assert.equal(res.needsFallback, true);
+});
+
+test('isLocalDevProxy matches port 8500 or explicit flag, not Live Server 5500 or file://', () => {
+  assert.equal(isLocalDevProxy({ protocol: 'http:', hostname: '127.0.0.1', port: '8500' }), true);
+  assert.equal(isLocalDevProxy({ protocol: 'http:', hostname: '127.0.0.1', port: '5500' }), false);
+  assert.equal(isLocalDevProxy({ protocol: 'file:', hostname: '', port: '' }), false);
 });
 
 test('searchVideos parses videoRenderer items and continuation token', async () => {
