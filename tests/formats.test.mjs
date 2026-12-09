@@ -70,6 +70,12 @@ test('buildAdaptiveChoices pairs 4K video with AAC audio and generates valid MPD
   const f1080 = pickFormatForPreference(choices, '1080');
   assert.equal(f1080.height, 1080);
 
+  const av1VsH264 = [
+    { id: 'av1', height: 1080, fps: 30, codec: 'av01.0.08M.08,mp4a.40.2', bitrate: 2500000, available: true },
+    { id: 'h264', height: 1080, fps: 30, codec: 'avc1.640028,mp4a.40.2', bitrate: 2000000, available: true },
+  ];
+  assert.equal(pickFormatForPreference(av1VsH264, '1080').id, 'h264');
+
   const mpd = generateDashMpd(best4k);
   assert.ok(mpd.includes('<MPD'));
   assert.ok(mpd.includes('height="2160"'));

@@ -8,6 +8,16 @@ export function createAvPlayAdapter(url, hooks = {}) {
   const avplay = globalThis.webapis?.avplay;
   if (!avplay) throw Error('AVPlay không khả dụng.');
 
+  if (typeof document !== 'undefined' && !document.getElementById('av-player')) {
+    const stage = document.getElementById('player-stage');
+    if (stage) {
+      const obj = document.createElement('object');
+      obj.id = 'av-player';
+      obj.type = 'application/avplayer';
+      stage.prepend(obj);
+    }
+  }
+
   let destroyed = false;
   let currentMs = 0;
   let durationMs = 0;

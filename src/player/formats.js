@@ -233,6 +233,15 @@ export function generateDashMpd(choice) {
 </MPD>`;
 }
 
+function codecScore(codec = '') {
+  const c = String(codec).toLowerCase();
+  if (c.includes('avc')) return 4;
+  if (c.includes('vp09') || c.includes('vp9')) return 3;
+  if (c.includes('hev') || c.includes('hvc')) return 2;
+  if (c.includes('av01')) return 1;
+  return 0;
+}
+
 export function pickFormatForPreference(formats, pref = '1080') {
   const usable = (formats || []).filter((f) => f.available !== false);
   if (!usable.length) return formats?.[0] || null;
@@ -243,10 +252,14 @@ export function pickFormatForPreference(formats, pref = '1080') {
   const videos = usable.filter((f) => !f.audioOnly && f.height > 0);
   if (!videos.length) return usable[0];
 
-  // Highest video <= targetH, preferring H.264/HEVC/VP9 and higher fps
+  // Highest video <= targetH, preferring hardware H.264 / VP9 over software AV1
   const under = videos.filter((f) => f.height <= targetH);
   if (under.length) {
-    return under.sort((a, b) => b.height - a.height || b.fps - a.fps || b.bitrate - a.bitrate)[0];
+    return under.sort((a, b) =>
+      b.height - a.height ||
+      b.fps - a.fps ||
+      codecScore(b.codec) - codecScore(a.codec) ||
+      b.bitrate - a.bitrate)[0];
   }
   return videos[videos.length - 1];
 }
