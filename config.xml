@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://wenyatube.retro.tv" version="1.0.0" viewmodes="maximized">
+    <tizen:application id="WenyaTube0.WenyaTube" package="WenyaTube0" required_version="6.0"/>
+    <name>Wenya Tube</name>
+    <description>Ứng dụng xem YouTube phong cách Retro siêu tốc cho Tivi Samsung 4K Tizen (UA43U8500H).</description>
+    <author>Wenya Tube Retro</author>
+    <content src="index.html"/>
+    <icon src="icon.png"/>
+
+    <feature name="http://tizen.org/feature/screen.size.all"/>
+
+    <!-- Samsung 4K UHD & Fast Launch TV Metadata -->
+    <tizen:metadata key="http://samsung.com/tv/metadata/html5.4k.support" value="true"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="true"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/floating.navigation" value="false"/>
+
+    <!-- Network & Domain Access Rules (WARP) -->
+    <access origin="https://youtube.com" subdomains="true"/>
+    <access origin="https://googlevideo.com" subdomains="true"/>
+    <access origin="https://ytimg.com" subdomains="true"/>
+    <access origin="https://ggpht.com" subdomains="true"/>
+    <access origin="https://googleusercontent.com" subdomains="true"/>
+    <access origin="https://googleapis.com" subdomains="true"/>
+    <access origin="https://google.com" subdomains="true"/>
+    <access origin="https://sponsor.ajay.app" subdomains="false"/>
+    <tizen:allow-navigation href="*"/>
+
+    <!-- Tizen TV Privileges -->
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/avplay"/>
+    <tizen:privilege name="http://developer.samsung.com/privilege/productinfo"/>
+
+    <tizen:profile name="tv-samsung"/>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

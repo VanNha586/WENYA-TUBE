@@ -1,0 +1,4 @@
+node_modules/
+.buildResult/
+release/*.wgt
+*.log

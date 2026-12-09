@@ -1,0 +1,20 @@
+{
+  "name": "wenya-tube-tizen",
+  "version": "1.0.0",
+  "description": "Wenya Tube Retro — Ultra-fast retro YouTube viewer for Samsung U8500H 43-inch 4K Tizen TV",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/dev-server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "pack": "node scripts/pack-wgt.mjs"
+  },
+  "dependencies": {
+    "dashjs": "4.7.4",
+    "hls.js": "1.5.18"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

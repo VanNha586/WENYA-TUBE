@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tproject xmlns="http://www.tizen.org/tproject">
+    <platforms>
+        <platform>
+            <name>tv-samsung-9.0</name>
+        </platform>
+    </platforms>
+    <package>
+        <blacklist>
+            <folder path="node_modules"/>
+            <folder path="src"/>
+            <folder path="vendor"/>
+            <folder path="scripts"/>
+            <folder path="tests"/>
+            <folder path="release"/>
+            <folder path=".vscode"/>
+            <folder path=".git"/>
+            <file path="package.json"/>
+            <file path="package-lock.json"/>
+            <file path=".gitignore"/>
+            <file path="AGENTS.md"/>
+            <file path="HUONG_DAN_CAI_TV.md"/>
+            <file path="install-tv.ps1"/>
+        </blacklist>
+        <resFallback autoGen="true"/>
+    </package>
+</tproject>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://www.youtube.com; connect-src 'self' blob: https://*.youtube.com https://*.googlevideo.com https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com https://sponsor.ajay.app https://suggestqueries.google.com; img-src 'self' data: blob: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; media-src 'self' blob: https://*.googlevideo.com https://*.youtube.com; worker-src 'self' blob:; object-src 'self'">
+  <title>Wenya Tube</title>
+  <link rel="stylesheet" href="dist/app.css">
+  <script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body data-theme="0">
+  <div id="app">
+    <header id="top-header">
+      <div class="brand-wrap">
+        <div class="tv-logo" aria-hidden="true">
+          <span class="tv-ant tv-ant-l"></span>
+          <span class="tv-ant tv-ant-r"></span>
+          <span class="tv-box"><span class="tv-play"></span></span>
+        </div>
+        <div class="brand-text">
+          <span id="brand-title" class="pixel-title">WENYA TUBE</span>
+          <span class="badge-retro">RETRO</span>
+        </div>
+      </div>
+      <div id="header-meta" class="header-meta">
+        <span id="kids-pill" class="kids-pill hidden">TRẺ EM</span>
+        <span id="net-status" class="net-badge">Wi-Fi</span>
+        <span id="wall-clock" class="clock-text">--:--</span>
+      </div>
+    </header>
+    <div class="retro-stripes" aria-hidden="true">
+      <div class="stripe-tomato"></div>
+      <div class="stripe-mustard"></div>
+      <div class="stripe-ink"></div>
+    </div>
+
+    <main id="screen-viewport"></main>
+
+    <footer id="bottom-bar">
+      <nav id="bottom-nav" aria-label="Điều hướng chính"></nav>
+      <div id="key-hints" class="key-hints hidden"></div>
+    </footer>
+  </div>
+
+  <!-- Player Layer (mounted in Watch box or Fullscreen) -->
+  <section id="player-layer" class="player-layer hidden" aria-label="Trình phát video">
+    <div id="player-stage" class="player-stage">
+      <video id="html-player" playsinline></video>
+      <object id="av-player" type="application/avplayer"></object>
+      <div id="audio-only-cover" class="audio-only-cover hidden">
+        <div class="audio-disc"></div>
+        <h2 id="audio-only-title"></h2>
+        <p id="audio-only-channel"></p>
+        <span class="audio-only-note">Chế độ chỉ nghe nhạc · Bấm OK hoặc Quay lại để hiện hình</span>
+      </div>
+      <div id="subtitle-overlay" class="subtitle-overlay hidden"></div>
+      <div id="zoom-minimap" class="zoom-minimap hidden">
+        <div id="zoom-viewport" class="zoom-viewport"></div>
+        <span id="zoom-label" class="zoom-label">×1.0</span>
+      </div>
+      <div id="stats-overlay" class="stats-overlay hidden"></div>
+      <div id="player-spinner" class="player-spinner hidden">
+        <div class="retro-spinner"></div>
+        <span id="player-spinner-text">Đang tải luồng phát...</span>
+      </div>
+      <div id="fullscreen-osd" class="fullscreen-osd hidden">
+        <div class="osd-top">
+          <div class="osd-title-wrap">
+            <h2 id="osd-title"></h2>
+            <p id="osd-meta"></p>
+          </div>
+          <div id="osd-badges" class="osd-badges"></div>
+        </div>
+        <div class="osd-bottom">
+          <div id="seek-preview" class="seek-preview hidden">
+            <div id="seek-preview-img" class="seek-preview-img"></div>
+            <span id="seek-preview-time" class="seek-preview-time">0:00</span>
+          </div>
+          <div class="osd-progress-wrap">
+            <div id="osd-progress-track" class="osd-progress-track">
+              <div id="osd-progress-buffer" class="osd-progress-buffer"></div>
+              <div id="osd-progress-fill" class="osd-progress-fill"></div>
+              <div id="osd-sponsor-markers" class="osd-sponsor-markers"></div>
+            </div>
+            <div class="osd-time-row">
+              <span id="osd-time-cur" class="pixel-time">0:00</span>
+              <span id="osd-status-note" class="osd-status-note"></span>
+              <span id="osd-time-dur" class="pixel-time">0:00</span>
+            </div>
+          </div>
+          <div id="osd-controls" class="osd-controls"></div>
+          <div class="osd-hint">◄ ► Tua 10s · ▲ ▼ Chọn nút · OK Phát/Dừng · CH⌃⌄ Video trước/sau · Back Thu nhỏ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal-layer" class="modal-layer hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="dist/app.js"></script>
+</body>
+</html>
