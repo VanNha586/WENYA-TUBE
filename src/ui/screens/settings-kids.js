@@ -111,7 +111,7 @@ export function getSettingsRows(store) {
     {
       id: 'otaUpdate',
       title: 'Cập nhật trực tiếp trên TV (OTA)',
-      desc: 'Kiểm tra & tải bản mới trực tiếp từ GitHub VanNha586/WENYA-TUBE',
+      desc: 'Kiểm tra & tải bản mới trực tiếp',
       val: `v${getActiveVersion()} ►`,
     },
     {

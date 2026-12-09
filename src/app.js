@@ -852,7 +852,7 @@ async function openOtaModal() {
   state.modal = {
     type: 'LIST',
     title: 'Cập nhật trực tiếp trên TV (OTA)',
-    subtitle: 'Đang kết nối GitHub VanNha586/WENYA-TUBE...',
+    subtitle: 'Đang kiểm tra bản cập nhật mới...',
     idx: 0,
     options: [{ label: 'Đang kiểm tra phiên bản mới...', onSelect() {} }],
   };

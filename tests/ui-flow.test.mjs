@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { moveGridIndex, filterVideosForKids, isKidsQueryBlocked } from '../src/ui/nav-state.js';
 import { WATCH_ACTIONS } from '../src/ui/screens/watch.js';
+import { getSettingsRows } from '../src/ui/screens/settings-kids.js';
+import { createStore } from '../src/store.js';
 import { formatDuration, formatViews } from '../src/ui/formatters.js';
 
 test('moveGridIndex navigates 4-column grid and reports edges properly', () => {
@@ -43,4 +45,12 @@ test('formatDuration and formatViews format Vietnamese strings cleanly', () => {
   assert.equal(formatDuration(3723), '1:02:03');
   assert.equal(formatViews(1500000), '1.5 Tr lượt xem');
   assert.equal(formatViews(450, true), '450 đang xem');
+});
+
+test('OTA settings row does not expose GitHub repo suffix', () => {
+  const store = createStore({ getItem: () => null, setItem() {} });
+  const otaRow = getSettingsRows(store).find((r) => r.id === 'otaUpdate');
+  assert.ok(otaRow);
+  assert.equal(otaRow.desc.includes('GitHub'), false);
+  assert.equal(otaRow.desc.includes('VanNha586'), false);
 });
