@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { moveGridIndex, filterVideosForKids, isKidsQueryBlocked } from '../src/ui/nav-state.js';
+import { WATCH_ACTIONS } from '../src/ui/screens/watch.js';
+import { formatDuration, formatViews } from '../src/ui/formatters.js';
+
+test('moveGridIndex navigates 4-column grid and reports edges properly', () => {
+  assert.deepEqual(moveGridIndex(0, 'LEFT', 10, 4), { index: 0, edge: 'LEFT' });
+  assert.deepEqual(moveGridIndex(0, 'UP', 10, 4), { index: 0, edge: 'UP' });
+  assert.deepEqual(moveGridIndex(0, 'DOWN', 10, 4), { index: 4, edge: null });
+  assert.deepEqual(moveGridIndex(8, 'DOWN', 10, 4), { index: 8, edge: 'DOWN' });
+  assert.deepEqual(moveGridIndex(9, 'RIGHT', 10, 4), { index: 9, edge: 'RIGHT' });
+});
+
+test('Kids mode filters blocked Vietnamese words (accent-insensitive) and approved channels', () => {
+  const kids = {
+    enabled: true,
+    approvedOnly: true,
+    approved: [{ id: 'UC_GOOD', name: 'Thiếu Nhi' }],
+    words: ['ma quái', 'kinh dị'],
+  };
+
+  assert.equal(isKidsQueryBlocked('phim ma quai', kids), true);
+  assert.equal(isKidsQueryBlocked('nhạc thiếu nhi', kids), false);
+
+  const videos = [
+    { id: '1', title: 'Truyện Ma Quái', channelId: 'UC_GOOD' },
+    { id: '2', title: 'Bé Học Chữ', channelId: 'UC_OTHER' },
+    { id: '3', title: 'Ca Nhạc Thiếu Nhi', channelId: 'UC_GOOD' },
+  ];
+  const filtered = filterVideosForKids(videos, kids);
+  assert.deepEqual(filtered.map((v) => v.id), ['3']);
+});
+
+test('Watch screen Phương án B has online-only actions without offline download', () => {
+  assert.ok(WATCH_ACTIONS.some((a) => a.id === 'fullscreen'));
+  assert.ok(WATCH_ACTIONS.some((a) => a.id === 'quality'));
+  assert.equal(WATCH_ACTIONS.some((a) => a.id === 'download'), false);
+});
+
+test('formatDuration and formatViews format Vietnamese strings cleanly', () => {
+  assert.equal(formatDuration(868), '14:28');
+  assert.equal(formatDuration(3723), '1:02:03');
+  assert.equal(formatViews(1500000), '1.5 Tr lượt xem');
+  assert.equal(formatViews(450, true), '450 đang xem');
+});
