@@ -26,6 +26,8 @@ const ALLOWED_SUFFIXES = [
   'googleusercontent.com',
   'sponsor.ajay.app',
   'suggestqueries.google.com',
+  'github.com',
+  'githubusercontent.com',
 ];
 
 function isAllowedHost(hostname) {

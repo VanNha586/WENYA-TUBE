@@ -1,6 +1,7 @@
 // Settings & Kids Mode Screens
 import { escapeHtml } from '../formatters.js';
 import { THEME_NAMES } from '../../store.js';
+import { getActiveVersion, isRunningOta } from '../../engine/ota.js';
 
 const QUALITY_LABELS = {
   auto: 'Tự động (HLS/ABR)',
@@ -107,17 +108,30 @@ export function getSettingsRows(store) {
       desc: 'Xem bảng phím tắt điều khiển One Remote / SolarCell',
       val: 'Xem ►',
     },
+    {
+      id: 'otaUpdate',
+      title: 'Cập nhật trực tiếp trên TV (OTA)',
+      desc: 'Kiểm tra & tải bản mới trực tiếp từ GitHub VanNha586/WENYA-TUBE',
+      val: `v${getActiveVersion()} ►`,
+    },
+    {
+      id: 'otaAuto',
+      title: 'Tự động báo khi có bản cập nhật',
+      desc: 'Kiểm tra phiên bản mới ở chế độ nền khi mở ứng dụng',
+      val: s.otaAuto ? 'Bật' : 'Tắt',
+    },
   ];
 }
 
 export function renderSettingsScreen(state, store) {
   const rows = getSettingsRows(store);
+  const verLabel = `v${getActiveVersion()} (${isRunningOta() ? 'OTA' : 'Gốc'})`;
   return `
     <div class="page-header">
       <div class="page-header-left">
         <div>
           <h2>Cài đặt Wenya Tube</h2>
-          <p>Phiên bản 1.0.0 · Tối ưu cho Samsung UA43U8500H (One UI Tizen 4K)</p>
+          <p>Phiên bản ${escapeHtml(verLabel)} · Tối ưu cho Samsung UA43U8500H (One UI Tizen 4K)</p>
         </div>
       </div>
     </div>

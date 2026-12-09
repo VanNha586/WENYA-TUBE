@@ -18,7 +18,7 @@ const TV_CLIENT = {
 let tvInitPromise = null;
 
 function createWorkerClient({
-  workerFactory = () => new Worker('dist/decipher-worker.js'),
+  workerFactory = () => new Worker(globalThis.__WENYA_WORKER_URL__ || 'dist/decipher-worker.js'),
   loadTimeout = 35000,
   solveTimeout = 8000,
 } = {}) {

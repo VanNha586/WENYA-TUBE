@@ -1,4 +1,4 @@
 node_modules/
 .buildResult/
-release/*.wgt
+release/*-unsigned.wgt
 *.log

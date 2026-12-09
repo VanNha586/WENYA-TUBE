@@ -1,13 +1,16 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, existsSync, unlinkSync } from 'node:fs';
 
 execFileSync(process.execPath, ['scripts/build.mjs'], { stdio: 'inherit' });
 mkdirSync('release', { recursive: true });
 
+const legacyWgt = 'release/WenyaTube-1.0.0-unsigned.wgt';
+if (existsSync(legacyWgt)) unlinkSync(legacyWgt);
+
 const pyScript = `
 import os, zipfile
 
-out_path = os.path.join('release', 'WenyaTube-1.0.0-unsigned.wgt')
+out_path = os.path.join('release', 'WenyaTube.wgt')
 include_files = ['config.xml', 'index.html', 'icon.png']
 include_dirs = ['dist', 'assets', 'licenses']
 

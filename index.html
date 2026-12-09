@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=1920, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://www.youtube.com; connect-src 'self' blob: https://*.youtube.com https://*.googlevideo.com https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com https://sponsor.ajay.app https://suggestqueries.google.com; img-src 'self' data: blob: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; media-src 'self' blob: https://*.googlevideo.com https://*.youtube.com; worker-src 'self' blob:; object-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' blob: https://www.youtube.com; connect-src 'self' blob: https://*.youtube.com https://*.googlevideo.com https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com https://sponsor.ajay.app https://suggestqueries.google.com https://raw.githubusercontent.com https://github.com https://api.github.com; img-src 'self' data: blob: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; media-src 'self' blob: https://*.googlevideo.com https://*.youtube.com; worker-src 'self' blob:; object-src 'self'">
   <title>Wenya Tube</title>
-  <link rel="stylesheet" href="dist/app.css">
+  <link id="app-css" rel="stylesheet" href="dist/app.css">
   <script src="$WEBAPIS/webapis/webapis.js"></script>
 </head>
 <body data-theme="0">
@@ -98,6 +98,6 @@
   <div id="modal-layer" class="modal-layer hidden" role="dialog" aria-modal="true"></div>
   <div id="toast" class="toast hidden"></div>
 
-  <script src="dist/app.js"></script>
+  <script src="dist/boot.js"></script>
 </body>
 </html>

@@ -20,6 +20,7 @@ import {
 import { createPrefetchManager } from './engine/prefetch-cache.js';
 import { loadSubtitles, getCueAt } from './engine/subtitles.js';
 import { fetchSponsorSegments, findActiveSponsorSegment } from './engine/sponsorblock.js';
+import { checkForUpdate, downloadAndInstallUpdate, rollbackToBuiltIn, isRunningOta } from './engine/ota.js';
 import { createPlayerController, PLAYBACK_RATES } from './player/player-controller.js';
 
 const NAV_TABS = [
@@ -783,6 +784,89 @@ function openQuickVideoMenu(video) {
   render();
 }
 
+async function openOtaModal() {
+  state.modal = {
+    type: 'LIST',
+    title: 'Cập nhật trực tiếp trên TV (OTA)',
+    subtitle: 'Đang kết nối GitHub VanNha586/WENYA-TUBE...',
+    idx: 0,
+    options: [{ label: 'Đang kiểm tra phiên bản mới...', onSelect() {} }],
+  };
+  render();
+
+  try {
+    const res = await checkForUpdate();
+    const opts = [];
+    let sub = `Phiên bản hiện tại: v${res.currentVersion}`;
+
+    if (res.status === 'available') {
+      sub = `Có bản mới v${res.remote.version}! ${res.remote.notes || ''}`.trim();
+      opts.push({
+        label: `Tải & Cài đặt ngay v${res.remote.version}`,
+        badge: 'Khuyên dùng',
+        onSelect: async () => {
+          try {
+            await downloadAndInstallUpdate(res.remote, {
+              onProgress(pct, msg) { showToast(`${pct}% · ${msg}`, 2000); },
+            });
+            state.modal = {
+              type: 'LIST',
+              title: `Đã cài đặt xong v${res.remote.version}!`,
+              subtitle: 'Khởi động lại ứng dụng để áp dụng bản mới ngay lập tức.',
+              idx: 0,
+              options: [
+                { label: 'Khởi động lại ứng dụng ngay', badge: 'OK', onSelect() { globalThis.location.reload(); } },
+                { label: 'Để sau', onSelect() { state.modal = null; render(); } },
+              ],
+            };
+            render();
+          } catch (err) {
+            showToast(err.message || 'Cập nhật thất bại', 3500);
+          }
+        },
+      });
+    } else if (res.status === 'wgt_required') {
+      sub = `Bản v${res.remote.version} yêu cầu cập nhật tệp .wgt mới qua Apps2Samsung.`;
+      opts.push({ label: 'Đã hiểu (Đóng)', onSelect() { state.modal = null; render(); } });
+    } else {
+      sub = `Bạn đang dùng bản mới nhất (v${res.currentVersion}).`;
+      opts.push({ label: 'Kiểm tra lại', onSelect() { openOtaModal(); } });
+    }
+
+    if (isRunningOta()) {
+      opts.push({
+        label: 'Khôi phục về bản gốc (.wgt)',
+        badge: 'An toàn',
+        onSelect: async () => {
+          await rollbackToBuiltIn();
+          globalThis.location.reload();
+        },
+      });
+    }
+    opts.push({ label: 'Đóng', onSelect() { state.modal = null; render(); } });
+
+    state.modal = {
+      type: 'LIST',
+      title: 'Cập nhật trực tiếp trên TV (OTA)',
+      subtitle: sub,
+      idx: 0,
+      options: opts,
+    };
+  } catch (err) {
+    state.modal = {
+      type: 'LIST',
+      title: 'Không kiểm tra được cập nhật',
+      subtitle: err.message || 'Kiểm tra kết nối Wi-Fi của Tivi',
+      idx: 0,
+      options: [
+        { label: 'Thử lại', onSelect() { openOtaModal(); } },
+        { label: 'Đóng', onSelect() { state.modal = null; render(); } },
+      ],
+    };
+  }
+  render();
+}
+
 function openTextInputModal(title, initialRaw, onSave) {
   state.modal = {
     type: 'TEXT_INPUT',
@@ -1430,6 +1514,11 @@ function handleAction(action) {
             { label: 'Đỏ / Lá / Vàng / Lam : Tìm kiếm / Phụ đề / Toàn màn hình / Cài đặt', onSelect() { state.modal = null; render(); } },
           ],
         };
+      } else if (row.id === 'otaUpdate') {
+        openOtaModal();
+        return;
+      } else if (row.id === 'otaAuto') {
+        store.updateSettings({ otaAuto: !s.otaAuto });
       }
     }
     render();
@@ -1468,9 +1557,23 @@ function handleAction(action) {
 }
 
 // Boot Sequence
+globalThis.__WENYA_BOOT_OK__?.();
 applyThemeAndHeader();
 updateClock();
 setInterval(updateClock, 15000);
 attachRemoteController(handleAction);
 warmupVisitorData().catch(() => {});
 loadHomeChip(0);
+
+if (globalThis.__WENYA_ROLLBACK_NOTICE__) {
+  showToast('Đã tự động khôi phục bản gốc (.wgt) an toàn', 3500);
+}
+if (store.getSettings().otaAuto) {
+  setTimeout(() => {
+    checkForUpdate().then((res) => {
+      if (res.status === 'available') {
+        showToast(`Có bản cập nhật mới v${res.remote.version} · Vào Cài đặt để cập nhật!`, 4000);
+      }
+    }).catch(() => {});
+  }, 3500);
+}
