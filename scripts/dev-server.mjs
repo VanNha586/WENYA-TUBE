@@ -111,6 +111,18 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (urlObj.pathname === '/__dev_proxy.js') {
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+    res.end('window.__WENYA_DEV_PROXY__=true;');
+    return;
+  }
+
+  if (urlObj.pathname === '/$WEBAPIS/webapis/webapis.js') {
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+    res.end('// desktop stub');
+    return;
+  }
+
   if (urlObj.pathname === '/__proxy') {
     const target = urlObj.searchParams.get('url');
     if (!target) {
@@ -132,8 +144,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    const data = await readFile(filePath);
+    let data = await readFile(filePath);
     const ext = extname(filePath).toLowerCase();
+    if (rel === '/index.html') {
+      const html = data.toString('utf8').replace('</head>', '<script src="/__dev_proxy.js"></script></head>');
+      data = Buffer.from(html, 'utf8');
+    }
     res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
     res.end(data);
   } catch {

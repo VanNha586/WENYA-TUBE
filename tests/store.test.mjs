@@ -10,9 +10,9 @@ function memStorage() {
   };
 }
 
-test('store defaults to WENYA TUBE and manages history resume positions', () => {
+test('store defaults to Wenya Tube and manages history resume positions', () => {
   const store = createStore(memStorage());
-  assert.equal(store.getSettings().appTitle, 'WENYA TUBE');
+  assert.equal(store.getSettings().appTitle, 'Wenya Tube');
 
   const v = { id: 'abc12345678', title: 'Test Video', channel: 'Test Ch', duration: 300 };
   store.addHistory(v, 125, 300);

@@ -1,16 +1,13 @@
 // Network helper with AbortController timeout, 16 MiB cap, and automatic
 // local dev CORS proxy routing when running on localhost:8500.
 
-export function isLocalDevProxy(loc = globalThis.location) {
-  if (!loc) return false;
-  const proto = String(loc.protocol || '');
-  const host = String(loc.hostname || '');
-  return (proto === 'http:' || proto === 'https:') && (host === 'localhost' || host === '127.0.0.1');
+export function isLocalDevProxy() {
+  return !!globalThis.__WENYA_DEV_PROXY__;
 }
 
 export function rewriteProxyUrl(url, loc = globalThis.location) {
   const raw = String(url || '');
-  if (!isLocalDevProxy(loc)) return raw;
+  if (!isLocalDevProxy() || !loc) return raw;
   if (raw.startsWith('/__proxy?') || raw.startsWith(loc.origin + '/')) return raw;
   if (!/^https?:\/\//i.test(raw)) return raw;
   return `${loc.origin}/__proxy?url=${encodeURIComponent(raw)}`;
@@ -27,7 +24,7 @@ export async function timedFetch(input, options = {}, timeoutMs = 15000) {
   try {
     const loc = globalThis.location;
     const rawUrl = typeof input === 'string' ? input : input.url;
-    const proxied = isLocalDevProxy(loc) && /^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith(loc.origin + '/');
+    const proxied = isLocalDevProxy() && loc && /^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith(loc.origin + '/');
     const fetchUrl = proxied ? rewriteProxyUrl(rawUrl, loc) : rawUrl;
 
     const fetchOpts = { ...options, signal: controller.signal };
@@ -71,6 +68,9 @@ export async function timedFetch(input, options = {}, timeoutMs = 15000) {
     return response;
   } catch (error) {
     abort();
+    if (!isLocalDevProxy() && typeof globalThis.tizen === 'undefined' && error instanceof TypeError) {
+      throw Error('Trình duyệt PC chặn CORS khi mở trực tiếp. Hãy chạy "npm.cmd run dev" và mở http://127.0.0.1:8500 để xem thử, hoặc cài WenyaTube.wgt lên Tivi Samsung.');
+    }
     throw error;
   } finally {
     clearTimeout(timer);

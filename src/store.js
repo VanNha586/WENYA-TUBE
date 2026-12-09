@@ -40,7 +40,7 @@ const KEY_PREFIX = 'wenya_tube_v1_';
 function defaultSettings() {
   return {
     theme: 0,
-    appTitle: 'WENYA TUBE',
+    appTitle: 'Wenya Tube',
     defaultQuality: '1080', // 'auto', '2160', '1440', '1080', '720', '480', '360'
     autoplay: true,
     prefetch: true,
@@ -93,6 +93,7 @@ export function createStore(storage = globalThis.localStorage) {
   };
 
   let settings = { ...defaultSettings(), ...readJson('settings', {}) };
+  if (settings.appTitle === 'WENYA TUBE') settings.appTitle = 'Wenya Tube';
   let history = readJson('history', []);
   let watchLater = readJson('later', []);
   let channels = readJson('channels', []);

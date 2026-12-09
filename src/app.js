@@ -168,7 +168,12 @@ function showToast(msg, ms = 2400) {
 function applyThemeAndHeader() {
   const s = store.getSettings();
   els.body.setAttribute('data-theme', String(s.theme || 0));
-  els.brandTitle.textContent = s.appTitle || 'WENYA TUBE';
+  const title = (s.appTitle || 'Wenya Tube').trim();
+  if (title === 'Wenya Tube') {
+    els.brandTitle.innerHTML = 'Wenya <span class="brand-accent">Tube</span>';
+  } else {
+    els.brandTitle.textContent = title;
+  }
   els.kidsPill.classList.toggle('hidden', !store.getKids().enabled);
   els.netStatus.classList.toggle('hidden', !!s.hideNet);
   els.wallClock.classList.toggle('hidden', !!s.hideClock);
@@ -261,7 +266,7 @@ function renderBottomBar() {
     els.bottomNav.innerHTML = NAV_TABS.map((t, idx) => {
       const active = state.screen === t.id;
       const focused = state.focusZone === 'NAV' && state.navIdx === idx;
-      return `<div class="nav-tab${active ? ' active' : ''}${focused ? ' focused' : ''}">${escapeHtml(t.label)}</div>`;
+      return `<div class="nav-tab${active ? ' active' : ''}${focused ? ' focused' : ''}" data-nav-idx="${idx}">${escapeHtml(t.label)}</div>`;
     }).join('');
   } else {
     els.keyHints.innerHTML = `
@@ -344,6 +349,65 @@ function render() {
     positionPlayerLayer();
     const focused = els.viewport.querySelector('.focused');
     focused?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  });
+}
+
+function setupMouseClicks() {
+  document.addEventListener('click', (ev) => {
+    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], #watch-player-slot, .btn-follow, .modal-opt');
+    if (!t) return;
+
+    if (t.matches('[data-chip-idx]')) {
+      const idx = Number(t.dataset.chipIdx);
+      if (state.screen === 'SC_HOME') loadHomeChip(idx);
+      return;
+    }
+    if (t.matches('[data-grid-idx]')) {
+      const idx = Number(t.dataset.gridIdx);
+      state.focusZone = 'GRID';
+      state.gridIdx = idx;
+      handleAction('OK');
+      return;
+    }
+    if (t.matches('[data-nav-idx]')) {
+      switchMainTab(Number(t.dataset.navIdx));
+      return;
+    }
+    if (t.id === 'watch-player-slot') {
+      enterFullscreen();
+      return;
+    }
+    if (t.classList.contains('btn-follow') && state.screen === 'SC_WATCH') {
+      state.watchZone = 'FOLLOW';
+      handleAction('OK');
+      return;
+    }
+    if (t.matches('[data-watch-act]')) {
+      state.watchZone = 'ACTIONS';
+      state.watchActionIdx = Number(t.dataset.watchAct);
+      handleAction('OK');
+      return;
+    }
+    if (t.matches('[data-next-idx]')) {
+      state.watchZone = 'NEXT';
+      state.upNextIdx = Number(t.dataset.nextIdx);
+      handleAction('OK');
+      return;
+    }
+    if (t.matches('[data-set-idx]')) {
+      state.focusZone = 'GRID';
+      state.gridIdx = Number(t.dataset.setIdx);
+      handleAction('OK');
+      return;
+    }
+    if (t.classList.contains('modal-opt') && state.modal?.type === 'LIST') {
+      const list = Array.from(els.modalLayer.querySelectorAll('.modal-opt'));
+      const idx = list.indexOf(t);
+      if (idx >= 0) {
+        state.modal.idx = idx;
+        handleAction('OK');
+      }
+    }
   });
 }
 
@@ -1464,7 +1528,7 @@ function handleAction(action) {
         store.updateSettings({ theme: ((s.theme || 0) + 1) % THEME_NAMES.length });
       } else if (row.id === 'appTitle') {
         openTextInputModal('Đổi tên hiển thị góc trái', s.appTitle, (val) => {
-          if (val) store.updateSettings({ appTitle: val.toUpperCase() });
+          if (val) store.updateSettings({ appTitle: val });
           render();
         });
         return;
@@ -1562,6 +1626,7 @@ applyThemeAndHeader();
 updateClock();
 setInterval(updateClock, 15000);
 attachRemoteController(handleAction);
+setupMouseClicks();
 warmupVisitorData().catch(() => {});
 loadHomeChip(0);
 

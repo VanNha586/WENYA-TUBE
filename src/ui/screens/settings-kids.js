@@ -40,7 +40,7 @@ export function getSettingsRows(store) {
       id: 'appTitle',
       title: 'Tên hiển thị góc trái',
       desc: 'Đặt tên riêng cho ứng dụng trên TV',
-      val: s.appTitle || 'WENYA TUBE',
+      val: s.appTitle || 'Wenya Tube',
     },
     {
       id: 'defaultQuality',
