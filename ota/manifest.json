@@ -1,7 +1,7 @@
 {
   "version": "1.1.2",
   "minWgtVersion": "1.1.0",
-  "publishedAt": "2026-12-10T02:39:30.661Z",
+  "publishedAt": "2026-12-10T02:43:32.089Z",
   "notes": "Hỗ trợ cập nhật trực tiếp trên TV (OTA) từ GitHub, tối ưu đóng gói .wgt cho Apps2Samsung.",
   "wgtUrl": "https://github.com/VanNha586/WENYA-TUBE/raw/main/release/WenyaTube.wgt",
   "files": {
@@ -11,12 +11,12 @@
   },
   "sha256": {
     "appJs": "0c6e72c9cf0471bf68ae03034871dafd438aa9c1d5ac48caac0f3e21151c24f5",
-    "appCss": "8307e98573a3951629586fb7b6b71cdbc1cabc668302898f308dee9218c25162",
+    "appCss": "17a2d29d6c894c3cfaf0d2c8d8e3467fab0d26c8acde25be41cadcb4a15ae8ca",
     "workerJs": "abf2a10e8c55630b8e59d057bbf4bf9142d91098aab01bea9f6dd4a692e287fe"
   },
   "sizes": {
     "appJs": 1335815,
-    "appCss": 27542,
+    "appCss": 27565,
     "workerJs": 167595
   }
 }

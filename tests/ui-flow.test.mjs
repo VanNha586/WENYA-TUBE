@@ -94,6 +94,7 @@ test('Focus ring uses rounded box-shadow without outline-offset clipping in moda
   const focusedRule = css.match(/\.focused\s*\{[^}]*\}/)?.[0] || '';
   assert.match(focusedRule, /outline:\s*none/);
   assert.match(focusedRule, /box-shadow:\s*0 0 0 3px var\(--mustard\)/);
+  assert.match(focusedRule, /scroll-margin:\s*12px/);
   assert.match(css, /\.modal-list\s*\{[^}]*padding:\s*10px 12px/);
   assert.match(css, /\.video-grid\s*\{[^}]*padding:\s*10px 12px/);
 });

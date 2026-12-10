@@ -103,6 +103,7 @@ html, body {
   border-color: var(--mustard) !important;
   box-shadow: 0 0 0 3px var(--mustard), 7px 7px 0 #000 !important;
   transform: translate(-2px, -2px);
+  scroll-margin: 12px;
 }
 
 /* Chips Row */
