@@ -86,3 +86,14 @@ test('Pressing BACK on Watch screen minimizes video to bottom mini-player bar in
   assert.ok(watchBackBlock.length > 0);
   assert.equal(watchBackBlock.includes('playerCtrl.destroy()'), false);
 });
+
+test('Focus ring uses rounded box-shadow without outline-offset clipping in modal/grid containers', () => {
+  const css = readFileSync('src/ui/themes.css', 'utf8');
+  const distCss = readFileSync('dist/app.css', 'utf8');
+  assert.equal(css, distCss);
+  const focusedRule = css.match(/\.focused\s*\{[^}]*\}/)?.[0] || '';
+  assert.match(focusedRule, /outline:\s*none/);
+  assert.match(focusedRule, /box-shadow:\s*0 0 0 3px var\(--mustard\)/);
+  assert.match(css, /\.modal-list\s*\{[^}]*padding:\s*10px 12px/);
+  assert.match(css, /\.video-grid\s*\{[^}]*padding:\s*10px 12px/);
+});
