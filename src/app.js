@@ -1429,7 +1429,20 @@ function handleAction(action) {
     return;
   }
   if (action === 'CH_DOWN') {
+    if (hasMiniPlayer() && state.focusZone !== 'MINI' && state.focusZone !== 'NAV') {
+      state.focusZone = 'MINI';
+      state.miniBtnIdx = 0;
+      render();
+      return;
+    }
+    if (state.focusZone === 'MINI') {
+      state.focusZone = 'NAV';
+      render();
+      return;
+    }
     switchMainTab((state.navIdx + 1) % NAV_TABS.length);
+    state.focusZone = 'NAV';
+    render();
     return;
   }
   if (action === 'RED') { switchMainTab(1); return; }

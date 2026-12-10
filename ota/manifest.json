@@ -1,7 +1,7 @@
 {
-  "version": "1.1.5",
+  "version": "1.1.6",
   "minWgtVersion": "1.1.0",
-  "publishedAt": "2026-12-10T06:16:48.149Z",
+  "publishedAt": "2026-12-10T06:18:44.810Z",
   "notes": "Gạt CH lên đổi tab Trang chủ (Dành cho bạn, Đăng ký, Xem tiếp...), gạt CH xuống chuyển mục chính (Trang chủ, Tìm kiếm, Kênh, Thư viện, Cài đặt).",
   "wgtUrl": "https://github.com/VanNha586/WENYA-TUBE/raw/main/release/WenyaTube.wgt",
   "files": {
@@ -10,12 +10,12 @@
     "workerJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/decipher-worker.js"
   },
   "sha256": {
-    "appJs": "a23eed3e9690e4c906608dc49b56bcdceadb5a0758ee89a0c21a92d1dc9e3f0e",
+    "appJs": "285fcde28fe75b0536512692e403c055b62707440e1a720a132b8362c33992c8",
     "appCss": "ff5aace3740cc892826c3f865ce19656ba8ae37486c07c6080f4b2053cf4367d",
     "workerJs": "abf2a10e8c55630b8e59d057bbf4bf9142d91098aab01bea9f6dd4a692e287fe"
   },
   "sizes": {
-    "appJs": 1339619,
+    "appJs": 1339795,
     "appCss": 28365,
     "workerJs": 167595
   }
