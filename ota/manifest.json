@@ -1,8 +1,8 @@
 {
-  "version": "1.1.8",
+  "version": "1.1.9",
   "minWgtVersion": "1.1.0",
-  "publishedAt": "2026-12-10T06:31:22.595Z",
-  "notes": "Trang chủ giữ D-pad trong danh sách video; bấm CH_UP lên thanh Dành cho bạn/Đăng ký, CH_DOWN xuống mini-player/thanh điều hướng và dùng Trái/Phải để chọn.",
+  "publishedAt": "2026-12-10T06:55:00.820Z",
+  "notes": "Sửa chế độ Chỉ nghe nhạc dùng DASH chunked audio phát mượt không bị treo, đồng bộ nút Phát/Dừng.",
   "wgtUrl": "https://github.com/VanNha586/WENYA-TUBE/raw/main/release/WenyaTube.wgt",
   "files": {
     "appJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/app.js",
@@ -10,12 +10,12 @@
     "workerJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/decipher-worker.js"
   },
   "sha256": {
-    "appJs": "a088058febe893b3bc1f0737072cacf99418f7e0ebaf4c4648d7d6f595ff5b6e",
+    "appJs": "b461194b110b339244e9bf191c5656f1f20b49d89350e3797b97a19193e723ff",
     "appCss": "b858741c8fba146a968c01bb3580a9aa41de9d4878aa1bd858703055804b3379",
     "workerJs": "abf2a10e8c55630b8e59d057bbf4bf9142d91098aab01bea9f6dd4a692e287fe"
   },
   "sizes": {
-    "appJs": 1339949,
+    "appJs": 1340078,
     "appCss": 28547,
     "workerJs": 167595
   }

@@ -242,6 +242,8 @@ const playerCtrl = createPlayerController(els.video, {
   onReady() {
     els.spinner.classList.add('hidden');
     updateOsd();
+    if (state.screen === 'SC_WATCH') render();
+    else if (hasMiniPlayer()) renderMiniPlayer();
   },
   onStateChange({ choice, audioOnly }) {
     els.audioCover.classList.toggle('hidden', !audioOnly);

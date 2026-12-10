@@ -167,12 +167,14 @@ export function buildAdaptiveChoices(adaptiveFormats, muxedFormats, durationSec,
       choices.push(choice);
     }
 
-    // Audio-only choice for OLED screen-saver music listening
+    // Audio-only choice for OLED screen-saver music listening (DASH chunked audio avoids open-ended native range hangs)
     choices.push({
       id: 'audio-only',
       url: bestAudio.raw.url,
-      protocol: 'audio',
-      engine: 'native',
+      protocol: 'dash',
+      engine: 'dash',
+      audio: audioTrack,
+      duration: durationSec,
       height: 0,
       fps: 0,
       codec: bestAudio.parsed.codec,
@@ -205,24 +207,25 @@ export function buildAdaptiveChoices(adaptiveFormats, muxedFormats, durationSec,
 }
 
 export function generateDashMpd(choice) {
-  if (!choice?.video || !choice?.audio || !Number.isFinite(choice.duration) || choice.duration <= 0) {
+  if (!choice?.audio || (!choice?.video && !choice?.audioOnly) || !Number.isFinite(choice.duration) || choice.duration <= 0) {
     throw Error('Thiếu dữ liệu DASH adaptive.');
   }
   const v = choice.video;
   const a = choice.audio;
-  const vUrl = xmlEscape(rewriteProxyUrl(v.url));
+  const videoSet = v
+    ? `    <AdaptationSet contentType="video" mimeType="${xmlEscape(v.mime)}" segmentAlignment="true">
+      <Representation id="video-${xmlEscape(v.itag)}" bandwidth="${xmlEscape(v.bitrate)}" codecs="${xmlEscape(v.codec)}" width="${xmlEscape(v.width)}" height="${xmlEscape(v.height)}"${v.fps ? ` frameRate="${xmlEscape(v.fps)}"` : ''}>
+        <BaseURL>${xmlEscape(rewriteProxyUrl(v.url))}</BaseURL>
+        <SegmentBase indexRange="${xmlEscape(v.index)}"><Initialization range="${xmlEscape(v.init)}"/></SegmentBase>
+      </Representation>
+    </AdaptationSet>\n`
+    : '';
   const aUrl = xmlEscape(rewriteProxyUrl(a.url));
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011" minBufferTime="PT1.5S" mediaPresentationDuration="PT${choice.duration}S">
   <Period duration="PT${choice.duration}S">
-    <AdaptationSet contentType="video" mimeType="${xmlEscape(v.mime)}" segmentAlignment="true">
-      <Representation id="video-${xmlEscape(v.itag)}" bandwidth="${xmlEscape(v.bitrate)}" codecs="${xmlEscape(v.codec)}" width="${xmlEscape(v.width)}" height="${xmlEscape(v.height)}"${v.fps ? ` frameRate="${xmlEscape(v.fps)}"` : ''}>
-        <BaseURL>${vUrl}</BaseURL>
-        <SegmentBase indexRange="${xmlEscape(v.index)}"><Initialization range="${xmlEscape(v.init)}"/></SegmentBase>
-      </Representation>
-    </AdaptationSet>
-    <AdaptationSet contentType="audio" mimeType="${xmlEscape(a.mime)}" segmentAlignment="true">
+${videoSet}    <AdaptationSet contentType="audio" mimeType="${xmlEscape(a.mime)}" segmentAlignment="true">
       <Representation id="audio-${xmlEscape(a.itag)}" bandwidth="${xmlEscape(a.bitrate)}" codecs="${xmlEscape(a.codec)}" audioSamplingRate="${xmlEscape(a.sampleRate)}">
         <BaseURL>${aUrl}</BaseURL>
         <SegmentBase indexRange="${xmlEscape(a.index)}"><Initialization range="${xmlEscape(a.init)}"/></SegmentBase>

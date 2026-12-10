@@ -80,4 +80,11 @@ test('buildAdaptiveChoices pairs 4K video with AAC audio and generates valid MPD
   assert.ok(mpd.includes('<MPD'));
   assert.ok(mpd.includes('height="2160"'));
   assert.ok(mpd.includes('indexRange="701-1400"'));
+
+  const audioChoice = pickFormatForPreference(choices, 'audio');
+  assert.equal(audioChoice.audioOnly, true);
+  assert.equal(audioChoice.engine, 'dash');
+  const audioMpd = generateDashMpd(audioChoice);
+  assert.ok(audioMpd.includes('contentType="audio"'));
+  assert.equal(audioMpd.includes('contentType="video"'), false);
 });

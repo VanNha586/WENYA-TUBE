@@ -113,6 +113,7 @@ export function createPlayerController(videoEl, hooks = {}, deps = {}) {
     currentChoice = choice;
     audioOnly = !!choice.audioOnly;
     paused = wasPaused;
+    hooks.onBuffering?.();
     hooks.onStateChange?.({ choice, audioOnly, paused });
 
     const adapterHooks = {

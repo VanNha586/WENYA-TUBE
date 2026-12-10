@@ -61,7 +61,7 @@ const manifest = {
   version: APP_VERSION,
   minWgtVersion: WGT_VERSION,
   publishedAt: new Date().toISOString(),
-  notes: 'Trang chủ giữ D-pad trong danh sách video; bấm CH_UP lên thanh Dành cho bạn/Đăng ký, CH_DOWN xuống mini-player/thanh điều hướng và dùng Trái/Phải để chọn.',
+  notes: 'Sửa chế độ Chỉ nghe nhạc dùng DASH chunked audio phát mượt không bị treo, đồng bộ nút Phát/Dừng.',
   wgtUrl: `https://github.com/${OTA_REPO}/raw/main/release/WenyaTube.wgt`,
   files: {
     appJs: `https://raw.githubusercontent.com/${OTA_REPO}/main/dist/app.js`,
