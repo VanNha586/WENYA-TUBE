@@ -56,9 +56,11 @@ export function renderSearchScreen(state, store) {
         let cls = 'kb-key';
         let label = key;
         if (key === 'SPACE') { cls += ' space'; label = 'Khoảng trắng'; }
-        else if (key === 'TELEX') { cls += ' wide'; label = telexOn ? 'Telex: BẬT' : 'Telex: TẮT'; }
-        else if (key === 'LỌC' || key === 'XÓA') { cls += ' wide'; }
-        else if (key === 'TÌM KIẾM') { cls += ' wide accent'; }
+        else if (key === 'TELEX') { cls += ` wide telex${telexOn ? ' on' : ''}`; label = telexOn ? 'Telex: BẬT' : 'Telex: TẮT'; }
+        else if (key === 'LỌC') { cls += ' wide util'; label = 'Bộ lọc'; }
+        else if (key === 'XÓA') { cls += ' wide util'; label = 'Xóa hết'; }
+        else if (key === '⌫') { cls += ' util'; }
+        else if (key === 'TÌM KIẾM') { cls += ' wide accent'; label = 'Tìm kiếm'; }
         return `<div class="${cls}${isFocused ? ' focused' : ''}" data-kb-r="${rIdx}" data-kb-c="${cIdx}">${escapeHtml(label)}</div>`;
       }).join('')}
     </div>

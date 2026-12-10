@@ -80,7 +80,7 @@ Actual: `+I.attribValue);else{var le=I.tag,se=I.tags[I.tags.length-1]||I;le.ns==
     <div class="suggest-chip${r.focusZone==="SUGGEST"&&r.suggestIdx===c?" focused":""}" data-suggest-idx="${c}">${hn(u)}</div>
   `).join(""),l=Wr.map((u,c)=>`
     <div class="kb-row">
-      ${u.map((h,p)=>{let g=r.focusZone==="KB"&&r.kbRow===c&&r.kbCol===p,y="kb-key",E=h;return h==="SPACE"?(y+=" space",E="Kho\u1EA3ng tr\u1EAFng"):h==="TELEX"?(y+=" wide",E=t?"Telex: B\u1EACT":"Telex: T\u1EAET"):h==="L\u1ECCC"||h==="X\xD3A"?y+=" wide":h==="T\xCCM KI\u1EBEM"&&(y+=" wide accent"),`<div class="${y}${g?" focused":""}" data-kb-r="${c}" data-kb-c="${p}">${hn(E)}</div>`}).join("")}
+      ${u.map((h,p)=>{let g=r.focusZone==="KB"&&r.kbRow===c&&r.kbCol===p,y="kb-key",E=h;return h==="SPACE"?(y+=" space",E="Kho\u1EA3ng tr\u1EAFng"):h==="TELEX"?(y+=` wide telex${t?" on":""}`,E=t?"Telex: B\u1EACT":"Telex: T\u1EAET"):h==="L\u1ECCC"?(y+=" wide util",E="B\u1ED9 l\u1ECDc"):h==="X\xD3A"?(y+=" wide util",E="X\xF3a h\u1EBFt"):h==="\u232B"?y+=" util":h==="T\xCCM KI\u1EBEM"&&(y+=" wide accent",E="T\xECm ki\u1EBFm"),`<div class="${y}${g?" focused":""}" data-kb-r="${c}" data-kb-c="${p}">${hn(E)}</div>`}).join("")}
     </div>
   `).join(""),o=e.getSearches(),d=o.length?o.slice(0,8).map((u,c)=>`
         <div class="recent-item${r.focusZone==="RECENT"&&r.recentIdx===c?" focused":""}" data-recent-idx="${c}">${hn(u)}</div>
