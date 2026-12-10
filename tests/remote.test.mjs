@@ -52,5 +52,11 @@ test('attachRemoteController distinguishes short OK and long-press OK_LONG', asy
   listeners.keyup({ keyCode: 13 });
   assert.deepEqual(actions, ['OK', 'OK_LONG']);
 
+  // Typing inside an <input> must not be intercepted by remote shortcuts
+  let prevented = false;
+  listeners.keydown({ keyCode: 13, target: { tagName: 'INPUT' }, preventDefault() { prevented = true; } });
+  assert.equal(prevented, false);
+  assert.deepEqual(actions, ['OK', 'OK_LONG']);
+
   detach();
 });

@@ -81,10 +81,14 @@ export function renderSearchScreen(state, store) {
     ? (state.voiceInterim || 'Đang nghe... Hãy nói từ khóa cần tìm')
     : composed;
 
+  const inputInner = state.nativeInputActive
+    ? `<input id="native-search-input" class="native-search-input" type="text" value="${escapeHtml(state.nativeInputValue || '')}" placeholder="Nhập từ khóa hoặc bấm Mic trên bàn phím TV..." autocomplete="off">`
+    : (displayInput ? escapeHtml(displayInput) : '<span class="search-placeholder">Nhập từ khóa tìm kiếm YouTube...</span>');
+
   return `
     <div class="search-layout">
       <div class="search-top-bar">
-        <div class="search-input-box${state.voiceListening ? ' listening' : ''}">${displayInput ? escapeHtml(displayInput) : '<span class="search-placeholder">Nhập từ khóa tìm kiếm YouTube...</span>'}</div>
+        <div class="search-input-box${state.voiceListening ? ' listening' : ''}" data-native-input-wrap="1">${inputInner}</div>
         <div class="search-telex-pill${telexOn ? '' : ' off'}">${telexOn ? 'Gõ Telex: BẬT' : 'Telex: TẮT'}</div>
       </div>
       <div class="search-suggest-row">${suggests || `<span style="color:var(--dim);font-size:18px;">${state.voiceListening ? 'Đang thu âm từ Micro trên remote · Bấm Back để dừng' : 'Gợi ý từ khóa sẽ hiện ở đây khi bạn gõ...'}</span>`}</div>

@@ -62,9 +62,17 @@ const voiceCtrl = createVoiceSearchController({
     state.searchRaw = '';
     runSearch(transcript);
   },
-  onError(msg) {
+  onError(msg, errCode) {
     state.voiceListening = false;
     state.voiceInterim = '';
+    if (!errCode || errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') {
+      state.nativeInputActive = true;
+      state.nativeInputValue = telexCompose(state.searchRaw, store.getSettings().telex);
+      showToast('Micro trình duyệt bị chặn · Dùng bàn phím TV (có Mic) hoặc gõ trực tiếp', 3500);
+      render();
+      requestAnimationFrame(() => document.getElementById('native-search-input')?.focus());
+      return;
+    }
     showToast(msg, 3000);
     render();
   },
@@ -155,6 +163,8 @@ const state = {
   searchBarIdx: 0,
   voiceListening: false,
   voiceInterim: '',
+  nativeInputActive: false,
+  nativeInputValue: '',
 
   // Channel
   channelInfo: null,
@@ -542,8 +552,18 @@ function render() {
 
 function setupMouseClicks() {
   document.addEventListener('click', (ev) => {
-    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], [data-search-edit], [data-kb-r], #watch-player-slot, .btn-follow, .modal-opt');
+    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], [data-search-edit], [data-native-input-wrap], [data-kb-r], #watch-player-slot, .btn-follow, .modal-opt');
     if (!t) return;
+
+    if (t.matches('[data-native-input-wrap]')) {
+      if (!state.nativeInputActive) {
+        state.nativeInputActive = true;
+        state.nativeInputValue = telexCompose(state.searchRaw, store.getSettings().telex);
+        render();
+        requestAnimationFrame(() => document.getElementById('native-search-input')?.focus());
+      }
+      return;
+    }
 
     if (t.matches('[data-search-edit]')) {
       state.searchShowResults = false;
@@ -623,6 +643,32 @@ function setupMouseClicks() {
   els.viewport?.addEventListener('scroll', () => {
     if (state.screen === 'SC_WATCH') positionPlayerLayer();
   }, { passive: true, capture: true });
+
+  document.addEventListener('input', (ev) => {
+    if (ev.target?.id !== 'native-search-input') return;
+    state.nativeInputValue = ev.target.value;
+    clearTimeout(suggestTimer);
+    suggestTimer = setTimeout(async () => {
+      state.searchSuggests = await fetchSuggestions(state.nativeInputValue);
+      if (state.screen === 'SC_SEARCH' && !state.searchShowResults && !state.nativeInputActive) render();
+    }, 250);
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.target?.id !== 'native-search-input') return;
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      const q = ev.target.value.trim();
+      state.nativeInputActive = false;
+      state.nativeInputValue = '';
+      if (q) runSearch(q);
+      else render();
+    } else if (ev.key === 'Escape' || ev.keyCode === 10009) {
+      ev.preventDefault();
+      state.nativeInputActive = false;
+      render();
+    }
+  });
 }
 
 function schedulePrefetchForFocused() {
@@ -1560,6 +1606,11 @@ function handleAction(action) {
   if (state.screen === 'SC_SEARCH') {
     if (state.voiceListening && action === 'BACK') {
       voiceCtrl.stop();
+      return;
+    }
+    if (state.nativeInputActive && action === 'BACK') {
+      state.nativeInputActive = false;
+      render();
       return;
     }
     if (state.searchShowResults) {

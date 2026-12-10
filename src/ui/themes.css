@@ -487,6 +487,11 @@ html, body {
 }
 .search-telex-pill.off { background: var(--raised); color: var(--muted); }
 .search-input-box.listening { color: var(--mustard); }
+.native-search-input {
+  width: 100%; background: transparent; border: none; outline: none;
+  color: var(--ink); font-family: inherit; font-size: inherit; font-weight: inherit;
+}
+.native-search-input::placeholder { color: var(--dim); }
 
 .search-suggest-row { display: flex; gap: 12px; overflow: hidden; min-height: 48px; padding: 4px 8px; align-items: center; flex-shrink: 0; }
 .suggest-chip {

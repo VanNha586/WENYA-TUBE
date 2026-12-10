@@ -61,7 +61,7 @@ const manifest = {
   version: APP_VERSION,
   minWgtVersion: WGT_VERSION,
   publishedAt: new Date().toISOString(),
-  notes: 'Chế độ Chỉ nghe nhạc hiển thị ảnh nền video & bìa đĩa retro thẩm mỹ thay cho nền đen.',
+  notes: 'Tự động mở ô nhập bàn phím TV (có Mic hệ thống) khi Micro Web Speech bị chặn quyền trên Tizen/trình duyệt.',
   wgtUrl: `https://github.com/${OTA_REPO}/raw/main/release/WenyaTube.wgt`,
   files: {
     appJs: `https://raw.githubusercontent.com/${OTA_REPO}/main/dist/app.js`,

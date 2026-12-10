@@ -182,3 +182,19 @@ test('Audio-only cover renders video thumbnail background and framed album art',
   const appJs = readFileSync('src/app.js', 'utf8');
   assert.match(appJs, /function updateAudioOnlyCover\(/);
 });
+
+test('Search screen renders native <input> for Tizen IME / keyboard fallback', () => {
+  const store = createStore({ getItem: () => null, setItem() {} });
+  const html = renderSearchScreen({
+    focusZone: 'KB',
+    kbRow: 0,
+    kbCol: 0,
+    searchRaw: '',
+    searchSuggests: [],
+    searchShowResults: false,
+    nativeInputActive: true,
+    nativeInputValue: 'nhạc vàng',
+  }, store);
+  assert.match(html, /id="native-search-input"/);
+  assert.match(html, /value="nhạc vàng"/);
+});

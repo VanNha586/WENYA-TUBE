@@ -111,7 +111,16 @@ export function attachRemoteController(onAction, options = {}) {
     }
   };
 
+  const isTypingInInput = (ev) => {
+    const tag = String(ev?.target?.tagName || '').toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA';
+  };
+
   const handleKeyDown = (ev) => {
+    if (isTypingInInput(ev)) {
+      const code = Number(ev?.keyCode || 0);
+      if (code !== 10009 && code !== 27) return;
+    }
     const action = mapKeyEventToAction(ev);
     if (!action) return;
     if (typeof ev.preventDefault === 'function') ev.preventDefault();
