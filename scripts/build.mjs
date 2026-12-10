@@ -61,7 +61,7 @@ const manifest = {
   version: APP_VERSION,
   minWgtVersion: WGT_VERSION,
   publishedAt: new Date().toISOString(),
-  notes: 'Hỗ trợ cập nhật trực tiếp trên TV (OTA) từ GitHub, tối ưu đóng gói .wgt cho Apps2Samsung.',
+  notes: 'Thu nhỏ video thành thanh ngang khi bấm Back, cuộn chọn độ phân giải, sửa viền focus bo tròn, tìm kiếm giọng nói qua mic remote & căn chỉnh bàn phím.',
   wgtUrl: `https://github.com/${OTA_REPO}/raw/main/release/WenyaTube.wgt`,
   files: {
     appJs: `https://raw.githubusercontent.com/${OTA_REPO}/main/dist/app.js`,
