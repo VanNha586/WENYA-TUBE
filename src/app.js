@@ -52,6 +52,7 @@ const els = {
   netStatus: document.getElementById('net-status'),
   wallClock: document.getElementById('wall-clock'),
   viewport: document.getElementById('screen-viewport'),
+  miniPlayer: document.getElementById('mini-player'),
   bottomNav: document.getElementById('bottom-nav'),
   keyHints: document.getElementById('key-hints'),
   playerLayer: document.getElementById('player-layer'),
@@ -87,8 +88,9 @@ const els = {
 const state = {
   screen: 'SC_HOME',
   backScreen: 'SC_HOME',
-  focusZone: 'GRID', // 'CHIPS' | 'STRIP' | 'GRID' | 'NAV' | 'KB' | 'SUGGEST' | 'RECENT' | 'SEARCH_BAR' | 'CH_BAR'
+  focusZone: 'GRID', // 'CHIPS' | 'STRIP' | 'GRID' | 'MINI' | 'NAV' | 'KB' | 'SUGGEST' | 'RECENT' | 'SEARCH_BAR' | 'CH_BAR'
   navIdx: 0,
+  miniBtnIdx: 0,
   homeChipIdx: 0,
   stripIdx: 0,
   gridIdx: 0,
@@ -233,9 +235,37 @@ const playerCtrl = createPlayerController(els.video, {
   },
 });
 
+function hasMiniPlayer() {
+  return Boolean(state.watchVideo && state.screen !== 'SC_WATCH' && state.screen !== 'SC_FULL');
+}
+
+function focusBottomFromContent() {
+  if (hasMiniPlayer()) {
+    state.focusZone = 'MINI';
+    state.miniBtnIdx = 0;
+  } else {
+    state.focusZone = 'NAV';
+  }
+}
+
+function reopenWatchFromMini() {
+  if (!state.watchVideo) return;
+  state.screen = 'SC_WATCH';
+  state.watchZone = 'SLOT';
+  render();
+}
+
+function closeMiniPlayer() {
+  playerCtrl.destroy();
+  state.watchVideo = null;
+  state.watchStream = null;
+  if (state.focusZone === 'MINI') state.focusZone = 'GRID';
+  render();
+}
+
 function positionPlayerLayer() {
   if (state.screen === 'SC_FULL') {
-    els.playerLayer.classList.remove('hidden');
+    els.playerLayer.classList.remove('hidden', 'mini');
     els.playerLayer.classList.add('fullscreen');
     playerCtrl.setAvDisplayRect(0, 0, 1920, 1080);
     return;
@@ -244,7 +274,21 @@ function positionPlayerLayer() {
     const slot = document.getElementById('watch-player-slot');
     if (slot) {
       const rect = slot.getBoundingClientRect();
+      els.playerLayer.classList.remove('hidden', 'fullscreen', 'mini');
+      els.playerLayer.style.left = `${Math.round(rect.left)}px`;
+      els.playerLayer.style.top = `${Math.round(rect.top)}px`;
+      els.playerLayer.style.width = `${Math.round(rect.width)}px`;
+      els.playerLayer.style.height = `${Math.round(rect.height)}px`;
+      playerCtrl.setAvDisplayRect(Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height));
+      return;
+    }
+  }
+  if (hasMiniPlayer()) {
+    const slot = document.getElementById('mini-player-slot');
+    if (slot) {
+      const rect = slot.getBoundingClientRect();
       els.playerLayer.classList.remove('hidden', 'fullscreen');
+      els.playerLayer.classList.add('mini');
       els.playerLayer.style.left = `${Math.round(rect.left)}px`;
       els.playerLayer.style.top = `${Math.round(rect.top)}px`;
       els.playerLayer.style.width = `${Math.round(rect.width)}px`;
@@ -254,7 +298,50 @@ function positionPlayerLayer() {
     }
   }
   els.playerLayer.classList.add('hidden');
-  els.playerLayer.classList.remove('fullscreen');
+  els.playerLayer.classList.remove('fullscreen', 'mini');
+}
+
+function renderMiniPlayer() {
+  if (!els.miniPlayer) return;
+  if (!hasMiniPlayer()) {
+    els.miniPlayer.classList.add('hidden');
+    els.miniPlayer.innerHTML = '';
+    return;
+  }
+  const v = state.watchVideo;
+  const pos = playerCtrl.getPosition();
+  const dur = playerCtrl.getDuration() || state.watchStream?.duration || v.duration || 0;
+  const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
+  const paused = playerCtrl.isPaused();
+  const isMiniFocus = state.focusZone === 'MINI';
+
+  els.miniPlayer.classList.remove('hidden');
+  els.miniPlayer.innerHTML = `
+    <div class="mini-player-progress"><div id="mini-progress-fill" class="mini-player-progress-fill" style="width:${pct}%"></div></div>
+    <div class="mini-player-left" data-mini-act="open">
+      <div id="mini-player-slot" class="mini-player-slot"></div>
+      <div class="mini-player-info">
+        <div class="mini-player-title">${escapeHtml(v.title || 'Đang phát video')}</div>
+        <div class="mini-player-meta">
+          <span>${escapeHtml(v.channel || '')}</span>
+          <span id="mini-player-time" class="mini-player-time">${formatDuration(pos)}${dur ? ` / ${formatDuration(dur)}` : ''}</span>
+        </div>
+      </div>
+    </div>
+    <div class="mini-player-actions">
+      <button type="button" class="mini-btn${isMiniFocus && state.miniBtnIdx === 0 ? ' focused' : ''}" data-mini-act="open">Mở rộng</button>
+      <button type="button" class="mini-btn${isMiniFocus && state.miniBtnIdx === 1 ? ' focused' : ''}" data-mini-act="playpause">${paused ? 'Tiếp tục' : 'Tạm dừng'}</button>
+      <button type="button" class="mini-btn danger${isMiniFocus && state.miniBtnIdx === 2 ? ' focused' : ''}" data-mini-act="close">Đóng</button>
+    </div>`;
+}
+
+function updateMiniPlayerProgress(pos, dur) {
+  if (!hasMiniPlayer()) return;
+  const fill = document.getElementById('mini-progress-fill');
+  const timeEl = document.getElementById('mini-player-time');
+  const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
+  if (fill) fill.style.width = `${pct}%`;
+  if (timeEl) timeEl.textContent = `${formatDuration(pos)}${dur ? ` / ${formatDuration(dur)}` : ''}`;
 }
 
 function renderBottomBar() {
@@ -343,6 +430,7 @@ function render() {
     els.viewport.innerHTML = renderKidsScreen(state, store);
   }
 
+  renderMiniPlayer();
   renderBottomBar();
   renderModal();
   requestAnimationFrame(() => {
@@ -356,8 +444,16 @@ function render() {
 
 function setupMouseClicks() {
   document.addEventListener('click', (ev) => {
-    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], #watch-player-slot, .btn-follow, .modal-opt');
+    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], #watch-player-slot, .btn-follow, .modal-opt');
     if (!t) return;
+
+    if (t.matches('[data-mini-act]')) {
+      const act = t.dataset.miniAct;
+      if (act === 'open') reopenWatchFromMini();
+      else if (act === 'playpause') { playerCtrl.togglePause(); renderMiniPlayer(); }
+      else if (act === 'close') closeMiniPlayer();
+      return;
+    }
 
     if (t.matches('[data-chip-idx]')) {
       const idx = Number(t.dataset.chipIdx);
@@ -669,17 +765,25 @@ function showSeekPreview(targetTime) {
 
 // 1-second playback ticker: Subtitles, SponsorBlock, Watch History, Kids Time Limit
 setInterval(() => {
-  if (!state.watchVideo || (state.screen !== 'SC_WATCH' && state.screen !== 'SC_FULL')) return;
+  if (!state.watchVideo) return;
   const pos = playerCtrl.getPosition();
-  const dur = playerCtrl.getDuration() || state.watchStream?.duration || 0;
+  const dur = playerCtrl.getDuration() || state.watchStream?.duration || state.watchVideo?.duration || 0;
 
-  if (state.osdVisible) updateOsd();
+  if (hasMiniPlayer()) {
+    updateMiniPlayerProgress(pos, dur);
+  }
+
+  if (state.osdVisible && state.screen === 'SC_FULL') updateOsd();
 
   // Subtitles
-  const cue = getCueAt(state.subCues, pos);
-  if (cue) {
-    els.subOverlay.classList.remove('hidden');
-    els.subOverlay.innerHTML = `<span class="subtitle-cue">${escapeHtml(cue)}</span>`;
+  if (state.screen === 'SC_WATCH' || state.screen === 'SC_FULL') {
+    const cue = getCueAt(state.subCues, pos);
+    if (cue) {
+      els.subOverlay.classList.remove('hidden');
+      els.subOverlay.innerHTML = `<span class="subtitle-cue">${escapeHtml(cue)}</span>`;
+    } else {
+      els.subOverlay.classList.add('hidden');
+    }
   } else {
     els.subOverlay.classList.add('hidden');
   }
@@ -715,6 +819,7 @@ setInterval(() => {
       store.recordKidsWatch(state.watchVideo, 1);
       if (store.getKidsLockReason()) {
         playerCtrl.destroy();
+        state.watchVideo = null;
         state.screen = 'SC_HOME';
         render();
       }
@@ -1131,10 +1236,9 @@ function handleFullscreenAction(action) {
 
 function handleWatchAction(action) {
   if (action === 'BACK') {
-    playerCtrl.destroy();
-    state.watchVideo = null;
-    state.screen = state.backScreen || 'SC_HOME';
-    state.focusZone = 'GRID';
+    const target = state.backScreen || 'SC_HOME';
+    state.screen = target;
+    state.focusZone = target === 'SC_SEARCH' ? 'KB' : 'GRID';
     render();
     return;
   }
@@ -1230,14 +1334,37 @@ function handleAction(action) {
   if (state.screen === 'SC_WATCH') { handleWatchAction(action); return; }
 
   // Global color shortcuts on browsing screens
+  if (action === 'PLAY_PAUSE' && hasMiniPlayer()) {
+    playerCtrl.togglePause();
+    renderMiniPlayer();
+    return;
+  }
   if (action === 'RED') { switchMainTab(1); return; }
   if (action === 'BLUE') { switchMainTab(4); return; }
   if (action === 'GREEN' && state.screen === 'SC_HOME') { loadHomeChip(state.homeChipIdx, { forceRefresh: true }); return; }
 
+  if (state.focusZone === 'MINI') {
+    if (!hasMiniPlayer()) { state.focusZone = 'NAV'; render(); return; }
+    if (action === 'LEFT') state.miniBtnIdx = Math.max(0, state.miniBtnIdx - 1);
+    else if (action === 'RIGHT') state.miniBtnIdx = Math.min(2, state.miniBtnIdx + 1);
+    else if (action === 'UP') state.focusZone = state.screen === 'SC_SEARCH' && !state.searchShowResults ? 'KB' : 'GRID';
+    else if (action === 'DOWN') state.focusZone = 'NAV';
+    else if (action === 'OK') {
+      if (state.miniBtnIdx === 0) { reopenWatchFromMini(); return; }
+      if (state.miniBtnIdx === 1) playerCtrl.togglePause();
+      else if (state.miniBtnIdx === 2) { closeMiniPlayer(); return; }
+    }
+    render();
+    return;
+  }
+
   if (state.focusZone === 'NAV') {
     if (action === 'LEFT') state.navIdx = Math.max(0, state.navIdx - 1);
     else if (action === 'RIGHT') state.navIdx = Math.min(NAV_TABS.length - 1, state.navIdx + 1);
-    else if (action === 'UP') state.focusZone = state.screen === 'SC_SEARCH' ? 'KB' : 'GRID';
+    else if (action === 'UP') {
+      if (hasMiniPlayer()) { state.focusZone = 'MINI'; state.miniBtnIdx = 0; }
+      else state.focusZone = state.screen === 'SC_SEARCH' && !state.searchShowResults ? 'KB' : 'GRID';
+    }
     else if (action === 'OK') switchMainTab(state.navIdx);
     render();
     return;
@@ -1272,7 +1399,7 @@ function handleAction(action) {
 
     const mv = moveGridIndex(state.gridIdx, action, state.homeItems.length, 4);
     if (mv.edge === 'UP') state.focusZone = 'CHIPS';
-    else if (mv.edge === 'DOWN') state.focusZone = 'NAV';
+    else if (mv.edge === 'DOWN') focusBottomFromContent();
     else if (action === 'OK' && state.homeItems[state.gridIdx]) {
       playVideo(state.homeItems[state.gridIdx], { queue: state.homeItems.slice(state.gridIdx + 1) });
       return;
@@ -1291,7 +1418,7 @@ function handleAction(action) {
     if (state.searchShowResults) {
       if (action === 'BACK') { state.searchShowResults = false; state.focusZone = 'KB'; render(); return; }
       const mv = moveGridIndex(state.gridIdx, action, state.searchResults.length, 4);
-      if (mv.edge === 'DOWN') state.focusZone = 'NAV';
+      if (mv.edge === 'DOWN') focusBottomFromContent();
       else if (action === 'OK' && state.searchResults[state.gridIdx]) {
         playVideo(state.searchResults[state.gridIdx], { queue: state.searchResults.slice(state.gridIdx + 1) });
         return;
@@ -1309,7 +1436,7 @@ function handleAction(action) {
         if (state.kbRow === 0 && state.searchSuggests.length) state.focusZone = 'SUGGEST';
         else state.kbRow = Math.max(0, state.kbRow - 1);
       } else if (action === 'DOWN') {
-        if (state.kbRow === KB_ROWS.length - 1) state.focusZone = 'NAV';
+        if (state.kbRow === KB_ROWS.length - 1) focusBottomFromContent();
         else state.kbRow++;
       } else if (action === 'LEFT') {
         state.kbCol = Math.max(0, state.kbCol - 1);
@@ -1376,7 +1503,7 @@ function handleAction(action) {
       if (action === 'UP') state.recentIdx = Math.max(0, state.recentIdx - 1);
       else if (action === 'DOWN') {
         if (state.recentIdx + 1 < Math.min(8, rec.length)) state.recentIdx++;
-        else state.focusZone = 'NAV';
+        else focusBottomFromContent();
       } else if (action === 'LEFT') state.focusZone = 'KB';
       else if (action === 'OK' && rec[state.recentIdx]) {
         runSearch(rec[state.recentIdx]);
@@ -1406,7 +1533,7 @@ function handleAction(action) {
         if (action === 'BACK') { state.libPlaylistIdx = null; state.gridIdx = 0; render(); return; }
         const mv = moveGridIndex(state.gridIdx, action, items.length, 4);
         if (mv.edge === 'UP') state.focusZone = 'CHIPS';
-        else if (mv.edge === 'DOWN') state.focusZone = 'NAV';
+        else if (mv.edge === 'DOWN') focusBottomFromContent();
         else if (action === 'OK' && items[state.gridIdx]) {
           playVideo(items[state.gridIdx], { queue: items.slice(state.gridIdx + 1) });
           return;
@@ -1419,7 +1546,7 @@ function handleAction(action) {
       if (action === 'UP') {
         if (state.gridIdx === 0) state.focusZone = 'CHIPS'; else state.gridIdx--;
       } else if (action === 'DOWN') {
-        if (state.gridIdx + 1 < totalRows) state.gridIdx++; else state.focusZone = 'NAV';
+        if (state.gridIdx + 1 < totalRows) state.gridIdx++; else focusBottomFromContent();
       } else if (action === 'OK') {
         if (state.gridIdx === 0) {
           openTextInputModal('Tạo danh sách phát mới', '', (name) => {
@@ -1445,7 +1572,7 @@ function handleAction(action) {
       : store.getChannels();
     const mv = moveGridIndex(state.gridIdx, action, list.length, 4);
     if (mv.edge === 'UP') state.focusZone = 'CHIPS';
-    else if (mv.edge === 'DOWN') state.focusZone = 'NAV';
+    else if (mv.edge === 'DOWN') focusBottomFromContent();
     else if (action === 'OK' && list[state.gridIdx]) {
       if (state.libTab === 'channels') openChannelPage(list[state.gridIdx]);
       else playVideo(list[state.gridIdx], { queue: list.slice(state.gridIdx + 1) });
@@ -1498,7 +1625,7 @@ function handleAction(action) {
     }
     const mv = moveGridIndex(state.gridIdx, action, state.channelItems.length, 4);
     if (mv.edge === 'UP') state.focusZone = 'CH_BAR';
-    else if (mv.edge === 'DOWN') state.focusZone = 'NAV';
+    else if (mv.edge === 'DOWN') focusBottomFromContent();
     else if (action === 'OK' && state.channelItems[state.gridIdx]) {
       const item = state.channelItems[state.gridIdx];
       if (state.channelTab === 'playlists' && state.channelMode !== 'playlist_items') {
@@ -1526,7 +1653,7 @@ function handleAction(action) {
     if (action === 'UP') state.gridIdx = Math.max(0, state.gridIdx - 1);
     else if (action === 'DOWN') {
       if (state.gridIdx + 1 < rows.length) state.gridIdx++;
-      else state.focusZone = 'NAV';
+      else focusBottomFromContent();
     } else if (action === 'OK') {
       const row = rows[state.gridIdx];
       const s = store.getSettings();

@@ -68,3 +68,21 @@ test('Quality modal and Watch screen layout allow vertical scrolling on small vi
   const appJs = readFileSync('src/app.js', 'utf8');
   assert.match(appJs, /state\.modal\s*\?\s*els\.modalLayer\.querySelector\('\.focused'\)/);
 });
+
+test('Pressing BACK on Watch screen minimizes video to bottom mini-player bar instead of destroying playback', () => {
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(html, /id="mini-player"/);
+
+  const css = readFileSync('src/ui/themes.css', 'utf8');
+  assert.match(css, /\.mini-player\s*\{/);
+  assert.match(css, /\.player-layer\.mini\s*\{/);
+
+  const appJs = readFileSync('src/app.js', 'utf8');
+  assert.match(appJs, /function renderMiniPlayer\(/);
+  assert.match(appJs, /function closeMiniPlayer\(/);
+  assert.match(appJs, /function reopenWatchFromMini\(/);
+  // handleWatchAction BACK must not destroy playerCtrl
+  const watchBackBlock = appJs.match(/function handleWatchAction\(action\) \{[\s\S]*?if \(action === 'BACK'\) \{[\s\S]*?\}/)?.[0] || '';
+  assert.ok(watchBackBlock.length > 0);
+  assert.equal(watchBackBlock.includes('playerCtrl.destroy()'), false);
+});
