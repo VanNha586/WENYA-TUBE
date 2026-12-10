@@ -169,3 +169,16 @@ test('CH_UP focuses CHIPS and CH_DOWN focuses MINI/NAV for Left/Right navigation
   assert.equal(homeBlock.includes("mv.edge === 'UP'"), false);
   assert.equal(homeBlock.includes("mv.edge === 'DOWN'"), false);
 });
+
+test('Audio-only cover renders video thumbnail background and framed album art', () => {
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(html, /id="audio-only-bg"/);
+  assert.match(html, /id="audio-only-thumb"/);
+
+  const css = readFileSync('src/ui/themes.css', 'utf8');
+  assert.match(css, /\.audio-only-bg\s*\{/);
+  assert.match(css, /\.audio-only-thumb\s*\{/);
+
+  const appJs = readFileSync('src/app.js', 'utf8');
+  assert.match(appJs, /function updateAudioOnlyCover\(/);
+});

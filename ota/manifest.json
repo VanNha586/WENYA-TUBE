@@ -1,8 +1,8 @@
 {
-  "version": "1.1.9",
+  "version": "1.2.0",
   "minWgtVersion": "1.1.0",
-  "publishedAt": "2026-12-10T06:55:00.820Z",
-  "notes": "Sửa chế độ Chỉ nghe nhạc dùng DASH chunked audio phát mượt không bị treo, đồng bộ nút Phát/Dừng.",
+  "publishedAt": "2026-12-10T07:00:11.202Z",
+  "notes": "Chế độ Chỉ nghe nhạc hiển thị ảnh nền video & bìa đĩa retro thẩm mỹ thay cho nền đen.",
   "wgtUrl": "https://github.com/VanNha586/WENYA-TUBE/raw/main/release/WenyaTube.wgt",
   "files": {
     "appJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/app.js",
@@ -10,13 +10,13 @@
     "workerJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/decipher-worker.js"
   },
   "sha256": {
-    "appJs": "b461194b110b339244e9bf191c5656f1f20b49d89350e3797b97a19193e723ff",
-    "appCss": "b858741c8fba146a968c01bb3580a9aa41de9d4878aa1bd858703055804b3379",
+    "appJs": "70204fc90992899b3881af000f8ecf617715fdf7f8fae98cf57a3a00321b2363",
+    "appCss": "4d310bbc75cd0fb8a81ae5e0e79f65fc2ed98f5be552313c916e6271140e2c08",
     "workerJs": "abf2a10e8c55630b8e59d057bbf4bf9142d91098aab01bea9f6dd4a692e287fe"
   },
   "sizes": {
-    "appJs": 1340078,
-    "appCss": 28547,
+    "appJs": 1341215,
+    "appCss": 30055,
     "workerJs": 167595
   }
 }

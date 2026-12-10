@@ -3,7 +3,7 @@ import { createStore, THEME_NAMES } from './store.js';
 import { attachRemoteController } from './ui/remote.js';
 import { createVoiceSearchController } from './ui/voice-search.js';
 import { telexCompose } from './ui/telex.js';
-import { escapeHtml, formatDuration } from './ui/formatters.js';
+import { escapeHtml, formatDuration, thumbUrl } from './ui/formatters.js';
 import { moveGridIndex, filterVideosForKids, isKidsQueryBlocked } from './ui/nav-state.js';
 import { renderHomeScreen } from './ui/screens/home.js';
 import { renderSearchScreen, KB_ROWS } from './ui/screens/search.js';
@@ -248,8 +248,7 @@ const playerCtrl = createPlayerController(els.video, {
   onStateChange({ choice, audioOnly }) {
     els.audioCover.classList.toggle('hidden', !audioOnly);
     if (audioOnly && state.watchVideo) {
-      els.audioTitle.textContent = state.watchVideo.title;
-      els.audioChannel.textContent = state.watchVideo.channel;
+      updateAudioOnlyCover(state.watchVideo);
     }
     if (choice?.label && state.screen === 'SC_WATCH') render();
   },
@@ -304,6 +303,41 @@ function closeMiniPlayer() {
   state.watchStream = null;
   if (state.focusZone === 'MINI') state.focusZone = 'GRID';
   render();
+}
+
+function updateAudioOnlyCover(video) {
+  if (!els.audioCover || !video?.id) return;
+  let bg = document.getElementById('audio-only-bg');
+  let thumb = document.getElementById('audio-only-thumb');
+  if (!bg || !thumb) {
+    els.audioCover.innerHTML = `
+      <img id="audio-only-bg" class="audio-only-bg" alt="">
+      <div class="audio-only-scrim"></div>
+      <div class="audio-only-content">
+        <div class="audio-art-wrap">
+          <img id="audio-only-thumb" class="audio-only-thumb" alt="">
+          <div class="audio-disc"></div>
+        </div>
+        <h2 id="audio-only-title"></h2>
+        <p id="audio-only-channel"></p>
+        <span class="audio-only-note">Chế độ chỉ nghe nhạc · Đổi chất lượng để hiện hình</span>
+      </div>`;
+    bg = document.getElementById('audio-only-bg');
+    thumb = document.getElementById('audio-only-thumb');
+    els.audioTitle = document.getElementById('audio-only-title');
+    els.audioChannel = document.getElementById('audio-only-channel');
+  }
+  const hi = `https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`;
+  const fallback = thumbUrl(video.id);
+  for (const img of [bg, thumb]) {
+    if (!img) continue;
+    img.onerror = () => {
+      if (img.src !== fallback) img.src = fallback;
+    };
+    img.src = hi;
+  }
+  if (els.audioTitle) els.audioTitle.textContent = video.title || '';
+  if (els.audioChannel) els.audioChannel.textContent = video.channel || '';
 }
 
 function positionPlayerLayer() {

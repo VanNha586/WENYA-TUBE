@@ -48,10 +48,17 @@
     <div id="player-stage" class="player-stage">
       <video id="html-player" playsinline></video>
       <div id="audio-only-cover" class="audio-only-cover hidden">
-        <div class="audio-disc"></div>
-        <h2 id="audio-only-title"></h2>
-        <p id="audio-only-channel"></p>
-        <span class="audio-only-note">Chế độ chỉ nghe nhạc · Bấm OK hoặc Quay lại để hiện hình</span>
+        <img id="audio-only-bg" class="audio-only-bg" alt="">
+        <div class="audio-only-scrim"></div>
+        <div class="audio-only-content">
+          <div class="audio-art-wrap">
+            <img id="audio-only-thumb" class="audio-only-thumb" alt="">
+            <div class="audio-disc"></div>
+          </div>
+          <h2 id="audio-only-title"></h2>
+          <p id="audio-only-channel"></p>
+          <span class="audio-only-note">Chế độ chỉ nghe nhạc · Đổi chất lượng để hiện hình</span>
+        </div>
       </div>
       <div id="subtitle-overlay" class="subtitle-overlay hidden"></div>
       <div id="zoom-minimap" class="zoom-minimap hidden">

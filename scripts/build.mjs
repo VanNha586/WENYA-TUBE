@@ -61,7 +61,7 @@ const manifest = {
   version: APP_VERSION,
   minWgtVersion: WGT_VERSION,
   publishedAt: new Date().toISOString(),
-  notes: 'Sửa chế độ Chỉ nghe nhạc dùng DASH chunked audio phát mượt không bị treo, đồng bộ nút Phát/Dừng.',
+  notes: 'Chế độ Chỉ nghe nhạc hiển thị ảnh nền video & bìa đĩa retro thẩm mỹ thay cho nền đen.',
   wgtUrl: `https://github.com/${OTA_REPO}/raw/main/release/WenyaTube.wgt`,
   files: {
     appJs: `https://raw.githubusercontent.com/${OTA_REPO}/main/dist/app.js`,
