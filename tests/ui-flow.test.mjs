@@ -80,6 +80,7 @@ test('Pressing BACK on Watch screen minimizes video to bottom mini-player bar in
   assert.match(css, /\.player-layer\.mini\s*\{/);
 
   const appJs = readFileSync('src/app.js', 'utf8');
+  assert.match(appJs, /function ensureMiniPlayerEl\(/);
   assert.match(appJs, /function renderMiniPlayer\(/);
   assert.match(appJs, /function closeMiniPlayer\(/);
   assert.match(appJs, /function reopenWatchFromMini\(/);

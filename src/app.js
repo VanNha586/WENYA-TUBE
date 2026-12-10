@@ -342,11 +342,32 @@ function positionPlayerLayer() {
   els.playerLayer.classList.remove('fullscreen', 'mini');
 }
 
+function ensureMiniPlayerEl() {
+  if (els.miniPlayer) return els.miniPlayer;
+  const existing = document.getElementById('mini-player');
+  if (existing) {
+    els.miniPlayer = existing;
+    return existing;
+  }
+  const app = document.getElementById('app');
+  if (!app) return null;
+  const el = document.createElement('div');
+  el.id = 'mini-player';
+  el.className = 'mini-player hidden';
+  el.setAttribute('aria-label', 'Trình phát thu nhỏ');
+  const bottomBar = document.getElementById('bottom-bar');
+  if (bottomBar && bottomBar.parentNode === app) app.insertBefore(el, bottomBar);
+  else app.appendChild(el);
+  els.miniPlayer = el;
+  return el;
+}
+
 function renderMiniPlayer() {
-  if (!els.miniPlayer) return;
+  const miniEl = ensureMiniPlayerEl();
+  if (!miniEl) return;
   if (!hasMiniPlayer()) {
-    els.miniPlayer.classList.add('hidden');
-    els.miniPlayer.innerHTML = '';
+    miniEl.classList.add('hidden');
+    miniEl.innerHTML = '';
     return;
   }
   const v = state.watchVideo;
@@ -356,8 +377,8 @@ function renderMiniPlayer() {
   const paused = playerCtrl.isPaused();
   const isMiniFocus = state.focusZone === 'MINI';
 
-  els.miniPlayer.classList.remove('hidden');
-  els.miniPlayer.innerHTML = `
+  miniEl.classList.remove('hidden');
+  miniEl.innerHTML = `
     <div class="mini-player-progress"><div id="mini-progress-fill" class="mini-player-progress-fill" style="width:${pct}%"></div></div>
     <div class="mini-player-left" data-mini-act="open">
       <div id="mini-player-slot" class="mini-player-slot"></div>

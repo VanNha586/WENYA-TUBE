@@ -35,8 +35,8 @@ globalThis.__WENYA_BOOT_OK__ = () => {
 
 async function boot() {
   const meta = readMeta();
-  if (!meta || !meta.enabled || compareSemver(meta.version, WGT_VERSION) <= 0) {
-    if (meta && compareSemver(meta.version, WGT_VERSION) <= 0) {
+  if (!meta || !meta.enabled || compareSemver(meta.version, APP_VERSION) <= 0) {
+    if (meta && compareSemver(meta.version, APP_VERSION) <= 0) {
       writeMeta(null);
       clearOtaBundle().catch(() => {});
     }

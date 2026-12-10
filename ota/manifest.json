@@ -1,7 +1,7 @@
 {
-  "version": "1.1.3",
+  "version": "1.1.4",
   "minWgtVersion": "1.1.0",
-  "publishedAt": "2026-12-10T02:55:26.823Z",
+  "publishedAt": "2026-12-10T06:08:31.187Z",
   "notes": "Thu nhỏ video thành thanh ngang khi bấm Back, cuộn chọn độ phân giải, sửa viền focus bo tròn, tìm kiếm giọng nói qua mic remote & căn chỉnh bàn phím.",
   "wgtUrl": "https://github.com/VanNha586/WENYA-TUBE/raw/main/release/WenyaTube.wgt",
   "files": {
@@ -10,12 +10,12 @@
     "workerJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/decipher-worker.js"
   },
   "sha256": {
-    "appJs": "62120684406c7345ca132f82bf08149eeccb4a90083804f1372197dcb02f2857",
+    "appJs": "3e97626fb850d94341e2978a473e53cf961fe008de48aae56846f007d60e5459",
     "appCss": "ff5aace3740cc892826c3f865ce19656ba8ae37486c07c6080f4b2053cf4367d",
     "workerJs": "abf2a10e8c55630b8e59d057bbf4bf9142d91098aab01bea9f6dd4a692e287fe"
   },
   "sizes": {
-    "appJs": 1339108,
+    "appJs": 1339516,
     "appCss": 28365,
     "workerJs": 167595
   }
