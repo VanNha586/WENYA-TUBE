@@ -1576,6 +1576,9 @@ function handleAction(action) {
               { label: 'Đang phát trực tiếp (Live)', onSelect() { state.searchFilterSp = 'EgJAAQ%3D%3D'; state.modal = null; render(); } },
             ],
           };
+        } else if (k === 'NÓI') {
+          triggerVoiceSearch();
+          return;
         } else if (k === 'TÌM KIẾM') {
           runSearch(telexCompose(state.searchRaw, store.getSettings().telex));
           return;

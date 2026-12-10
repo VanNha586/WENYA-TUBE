@@ -478,9 +478,11 @@ html, body {
 .kb-key.telex { flex: 1.8 1 0; }
 .kb-key.telex.on { border-color: var(--mustard); color: var(--mustard); }
 .kb-key.util { flex: 1.2 1 0; background: var(--bar); color: var(--muted); }
-.kb-key.wide.util { flex: 1.8 1 0; }
-.kb-key.space { flex: 5.2 1 0; font-size: clamp(14px, 1.05vw, 18px); }
-.kb-key.accent { flex: 2.8 1 0; background: var(--tomato); color: #16141C; border-color: var(--tomato); font-weight: 800; }
+.kb-key.wide.util { flex: 1.7 1 0; }
+.kb-key.mic { flex: 1.7 1 0; border-color: var(--mustard); color: var(--mustard); }
+.kb-key.mic.listening { background: var(--tomato); color: #16141C; border-color: var(--tomato); }
+.kb-key.space { flex: 4.0 1 0; font-size: clamp(14px, 1.05vw, 18px); }
+.kb-key.accent { flex: 2.6 1 0; background: var(--tomato); color: #16141C; border-color: var(--tomato); font-weight: 800; }
 
 .recent-panel {
   background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 18px;

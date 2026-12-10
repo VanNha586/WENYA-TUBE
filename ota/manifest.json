@@ -1,8 +1,8 @@
 {
-  "version": "1.1.6",
+  "version": "1.1.7",
   "minWgtVersion": "1.1.0",
-  "publishedAt": "2026-12-10T06:18:44.810Z",
-  "notes": "Gạt CH lên đổi tab Trang chủ (Dành cho bạn, Đăng ký, Xem tiếp...), gạt CH xuống chuyển mục chính (Trang chủ, Tìm kiếm, Kênh, Thư viện, Cài đặt).",
+  "publishedAt": "2026-12-10T06:26:19.770Z",
+  "notes": "Thêm phím 🎤 Nói trực tiếp trên bàn phím Tìm kiếm để thu âm tìm video trong app trên Tivi.",
   "wgtUrl": "https://github.com/VanNha586/WENYA-TUBE/raw/main/release/WenyaTube.wgt",
   "files": {
     "appJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/app.js",
@@ -10,13 +10,13 @@
     "workerJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/decipher-worker.js"
   },
   "sha256": {
-    "appJs": "285fcde28fe75b0536512692e403c055b62707440e1a720a132b8362c33992c8",
-    "appCss": "ff5aace3740cc892826c3f865ce19656ba8ae37486c07c6080f4b2053cf4367d",
+    "appJs": "5a8f3cd8f077be8691551cb1e7ea37eb73e2529255277dd52018e603eb053b11",
+    "appCss": "b858741c8fba146a968c01bb3580a9aa41de9d4878aa1bd858703055804b3379",
     "workerJs": "abf2a10e8c55630b8e59d057bbf4bf9142d91098aab01bea9f6dd4a692e287fe"
   },
   "sizes": {
-    "appJs": 1339795,
-    "appCss": 28365,
+    "appJs": 1339965,
+    "appCss": 28547,
     "workerJs": 167595
   }
 }

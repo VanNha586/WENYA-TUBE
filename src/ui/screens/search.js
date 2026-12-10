@@ -7,7 +7,7 @@ export const KB_ROWS = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', '⌫'],
   ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'TELEX', 'LỌC'],
-  ['SPACE', 'XÓA', 'TÌM KIẾM'],
+  ['SPACE', 'XÓA', 'NÓI', 'TÌM KIẾM'],
 ];
 
 export function renderSearchScreen(state, store) {
@@ -59,6 +59,10 @@ export function renderSearchScreen(state, store) {
         else if (key === 'TELEX') { cls += ` wide telex${telexOn ? ' on' : ''}`; label = telexOn ? 'Telex: BẬT' : 'Telex: TẮT'; }
         else if (key === 'LỌC') { cls += ' wide util'; label = 'Bộ lọc'; }
         else if (key === 'XÓA') { cls += ' wide util'; label = 'Xóa hết'; }
+        else if (key === 'NÓI') {
+          cls += ` wide mic${state.voiceListening ? ' listening' : ''}`;
+          label = state.voiceListening ? '● Đang nghe' : '🎤 Nói';
+        }
         else if (key === '⌫') { cls += ' util'; }
         else if (key === 'TÌM KIẾM') { cls += ' wide accent'; label = 'Tìm kiếm'; }
         return `<div class="${cls}${isFocused ? ' focused' : ''}" data-kb-r="${rIdx}" data-kb-c="${cIdx}">${escapeHtml(label)}</div>`;

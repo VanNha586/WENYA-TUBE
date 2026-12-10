@@ -61,7 +61,7 @@ const manifest = {
   version: APP_VERSION,
   minWgtVersion: WGT_VERSION,
   publishedAt: new Date().toISOString(),
-  notes: 'Gạt CH lên đổi tab Trang chủ (Dành cho bạn, Đăng ký, Xem tiếp...), gạt CH xuống chuyển mục chính (Trang chủ, Tìm kiếm, Kênh, Thư viện, Cài đặt).',
+  notes: 'Thêm phím 🎤 Nói trực tiếp trên bàn phím Tìm kiếm để thu âm tìm video trong app trên Tivi.',
   wgtUrl: `https://github.com/${OTA_REPO}/raw/main/release/WenyaTube.wgt`,
   files: {
     appJs: `https://raw.githubusercontent.com/${OTA_REPO}/main/dist/app.js`,

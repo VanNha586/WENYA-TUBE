@@ -102,8 +102,8 @@ test('Focus ring uses rounded box-shadow without outline-offset clipping in moda
   assert.match(css, /\.video-grid\s*\{[^}]*padding:\s*10px 12px/);
 });
 
-test('Search screen hides on-screen mic button while voice controller handles remote mic input', () => {
-  assert.equal(KB_ROWS.some((row) => row.includes('NÓI')), false);
+test('Search screen renders compact on-screen mic key and voice controller handles input', () => {
+  assert.ok(KB_ROWS.some((row) => row.includes('NÓI')));
   const store = createStore({ getItem: () => null, setItem() {} });
   const html = renderSearchScreen({
     focusZone: 'KB',
@@ -115,8 +115,7 @@ test('Search screen hides on-screen mic button while voice controller handles re
     voiceListening: false,
     voiceInterim: '',
   }, store);
-  assert.equal(html.includes('data-voice-btn'), false);
-  assert.equal(html.includes('🎤'), false);
+  assert.match(html, /🎤 Nói/);
 
   const listeningHtml = renderSearchScreen({
     focusZone: 'KB',
