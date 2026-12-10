@@ -1,8 +1,8 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "minWgtVersion": "1.1.0",
-  "publishedAt": "2026-12-10T07:13:18.410Z",
-  "notes": "Tự động mở ô nhập bàn phím TV (có Mic hệ thống) khi Micro Web Speech bị chặn quyền trên Tizen/trình duyệt.",
+  "publishedAt": "2026-12-10T07:28:03.064Z",
+  "notes": "Mục Tìm kiếm dùng trực tiếp bàn phím hệ thống Tivi (Tizen IME có sẵn Mic giọng nói) và tự tìm kiếm khi bấm Xong/Tìm.",
   "wgtUrl": "https://github.com/VanNha586/WENYA-TUBE/raw/main/release/WenyaTube.wgt",
   "files": {
     "appJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/app.js",
@@ -10,13 +10,13 @@
     "workerJs": "https://raw.githubusercontent.com/VanNha586/WENYA-TUBE/main/dist/decipher-worker.js"
   },
   "sha256": {
-    "appJs": "a6f4da1a33e14d4da5956b4df02fd3eec7a7fd5036a8c8901e42091e4ec5d5ac",
-    "appCss": "8adcb1460e849cf68bba3aed8080b799beaa6d59965dcad04e28b649ad6f6a97",
+    "appJs": "1d1798cea340b851dc7162281db86c0cb53d1776ca1f4144dc02708122466034",
+    "appCss": "9ec25957dcb208e7dfafdce7543c47406eaadc7e6112dba64917573231ea6f31",
     "workerJs": "abf2a10e8c55630b8e59d057bbf4bf9142d91098aab01bea9f6dd4a692e287fe"
   },
   "sizes": {
-    "appJs": 1343164,
-    "appCss": 30291,
+    "appJs": 1343582,
+    "appCss": 30759,
     "workerJs": 167595
   }
 }

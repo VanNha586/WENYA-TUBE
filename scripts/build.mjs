@@ -61,7 +61,7 @@ const manifest = {
   version: APP_VERSION,
   minWgtVersion: WGT_VERSION,
   publishedAt: new Date().toISOString(),
-  notes: 'Tự động mở ô nhập bàn phím TV (có Mic hệ thống) khi Micro Web Speech bị chặn quyền trên Tizen/trình duyệt.',
+  notes: 'Mục Tìm kiếm dùng trực tiếp bàn phím hệ thống Tivi (Tizen IME có sẵn Mic giọng nói) và tự tìm kiếm khi bấm Xong/Tìm.',
   wgtUrl: `https://github.com/${OTA_REPO}/raw/main/release/WenyaTube.wgt`,
   files: {
     appJs: `https://raw.githubusercontent.com/${OTA_REPO}/main/dist/app.js`,

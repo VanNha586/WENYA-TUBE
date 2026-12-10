@@ -102,32 +102,22 @@ test('Focus ring uses rounded box-shadow without outline-offset clipping in moda
   assert.match(css, /\.video-grid\s*\{[^}]*padding:\s*10px 12px/);
 });
 
-test('Search screen renders compact on-screen mic key and voice controller handles input', () => {
-  assert.ok(KB_ROWS.some((row) => row.includes('NÓI')));
+test('Search screen renders native TV IME input as primary search bar with Tizen Done support', () => {
   const store = createStore({ getItem: () => null, setItem() {} });
   const html = renderSearchScreen({
-    focusZone: 'KB',
-    kbRow: 0,
-    kbCol: 0,
-    searchRaw: '',
+    focusZone: 'SEARCH_INPUT',
+    searchInputBtn: 0,
+    searchInputText: 'nhạc trữ tình',
     searchSuggests: [],
     searchShowResults: false,
-    voiceListening: false,
-    voiceInterim: '',
   }, store);
-  assert.match(html, /🎤 Nói/);
+  assert.match(html, /id="native-search-input"/);
+  assert.match(html, /value="nhạc trữ tình"/);
+  assert.match(html, /data-search-go="1"/);
+  assert.match(html, /data-search-filter="1"/);
 
-  const listeningHtml = renderSearchScreen({
-    focusZone: 'KB',
-    kbRow: 0,
-    kbCol: 0,
-    searchRaw: '',
-    searchSuggests: [],
-    searchShowResults: false,
-    voiceListening: true,
-    voiceInterim: 'nhạc trẻ',
-  }, store);
-  assert.match(listeningHtml, /nhạc trẻ/);
+  const appJs = readFileSync('src/app.js', 'utf8');
+  assert.match(appJs, /ev\.keyCode === 65376/);
 
   assert.equal(isVoiceSearchSupported({}), false);
   assert.equal(isVoiceSearchSupported({ webkitSpeechRecognition: function () {} }), true);
@@ -181,20 +171,4 @@ test('Audio-only cover renders video thumbnail background and framed album art',
 
   const appJs = readFileSync('src/app.js', 'utf8');
   assert.match(appJs, /function updateAudioOnlyCover\(/);
-});
-
-test('Search screen renders native <input> for Tizen IME / keyboard fallback', () => {
-  const store = createStore({ getItem: () => null, setItem() {} });
-  const html = renderSearchScreen({
-    focusZone: 'KB',
-    kbRow: 0,
-    kbCol: 0,
-    searchRaw: '',
-    searchSuggests: [],
-    searchShowResults: false,
-    nativeInputActive: true,
-    nativeInputValue: 'nhạc vàng',
-  }, store);
-  assert.match(html, /id="native-search-input"/);
-  assert.match(html, /value="nhạc vàng"/);
 });

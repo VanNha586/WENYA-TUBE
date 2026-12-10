@@ -148,6 +148,9 @@ const state = {
 
   // Search
   searchRaw: '',
+  searchInputText: '',
+  searchInputBtn: 0,
+  pendingFocusSearchInput: false,
   searchQuery: '',
   searchShowResults: false,
   searchResults: [],
@@ -543,6 +546,10 @@ function render() {
   renderModal();
   requestAnimationFrame(() => {
     positionPlayerLayer();
+    if (state.pendingFocusSearchInput && state.screen === 'SC_SEARCH' && !state.searchShowResults) {
+      state.pendingFocusSearchInput = false;
+      document.getElementById('native-search-input')?.focus?.();
+    }
     const focused = state.modal
       ? els.modalLayer.querySelector('.focused')
       : els.viewport.querySelector('.focused');
@@ -550,32 +557,58 @@ function render() {
   });
 }
 
+function openSearchFilterModal() {
+  state.modal = {
+    type: 'LIST',
+    title: 'Bộ lọc tìm kiếm',
+    idx: 0,
+    options: [
+      { label: 'Mặc định (Liên quan nhất)', onSelect() { state.searchFilterSp = ''; state.modal = null; render(); } },
+      { label: 'Mới nhất (Ngày tải lên)', onSelect() { state.searchFilterSp = 'CAISAhAB'; state.modal = null; render(); } },
+      { label: 'Video dài (> 20 phút)', onSelect() { state.searchFilterSp = 'EgIYAg%3D%3D'; state.modal = null; render(); } },
+      { label: 'Đang phát trực tiếp (Live)', onSelect() { state.searchFilterSp = 'EgJAAQ%3D%3D'; state.modal = null; render(); } },
+    ],
+  };
+  render();
+}
+
 function setupMouseClicks() {
   document.addEventListener('click', (ev) => {
-    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], [data-search-edit], [data-native-input-wrap], [data-kb-r], #watch-player-slot, .btn-follow, .modal-opt');
+    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], [data-search-edit], [data-search-go], [data-search-filter], [data-suggest-idx], [data-recent-idx], [data-native-input-wrap], #watch-player-slot, .btn-follow, .modal-opt');
     if (!t) return;
 
     if (t.matches('[data-native-input-wrap]')) {
-      if (!state.nativeInputActive) {
-        state.nativeInputActive = true;
-        state.nativeInputValue = telexCompose(state.searchRaw, store.getSettings().telex);
-        render();
-        requestAnimationFrame(() => document.getElementById('native-search-input')?.focus());
-      }
+      state.focusZone = 'SEARCH_INPUT';
+      state.searchInputBtn = 0;
+      document.getElementById('native-search-input')?.focus?.();
+      return;
+    }
+    if (t.matches('[data-search-go]')) {
+      const val = document.getElementById('native-search-input')?.value ?? state.searchInputText;
+      runSearch(val);
+      return;
+    }
+    if (t.matches('[data-search-filter]')) {
+      openSearchFilterModal();
+      return;
+    }
+    if (t.matches('[data-suggest-idx]')) {
+      const s = state.searchSuggests[Number(t.dataset.suggestIdx)];
+      if (s) runSearch(s);
+      return;
+    }
+    if (t.matches('[data-recent-idx]')) {
+      const q = store.getSearches()[Number(t.dataset.recentIdx)];
+      if (q) runSearch(q);
       return;
     }
 
     if (t.matches('[data-search-edit]')) {
       state.searchShowResults = false;
-      state.focusZone = 'KB';
+      state.focusZone = 'SEARCH_INPUT';
+      state.searchInputBtn = 0;
+      state.pendingFocusSearchInput = true;
       render();
-      return;
-    }
-    if (t.matches('[data-kb-r]')) {
-      state.focusZone = 'KB';
-      state.kbRow = Number(t.dataset.kbR);
-      state.kbCol = Number(t.dataset.kbC);
-      handleAction('OK');
       return;
     }
 
@@ -646,27 +679,30 @@ function setupMouseClicks() {
 
   document.addEventListener('input', (ev) => {
     if (ev.target?.id !== 'native-search-input') return;
-    state.nativeInputValue = ev.target.value;
+    state.searchInputText = ev.target.value;
     clearTimeout(suggestTimer);
     suggestTimer = setTimeout(async () => {
-      state.searchSuggests = await fetchSuggestions(state.nativeInputValue);
-      if (state.screen === 'SC_SEARCH' && !state.searchShowResults && !state.nativeInputActive) render();
+      state.searchSuggests = await fetchSuggestions(state.searchInputText);
+      const row = document.querySelector('.search-suggest-row');
+      if (row && state.screen === 'SC_SEARCH' && !state.searchShowResults) {
+        row.innerHTML = state.searchSuggests.length
+          ? state.searchSuggests.map((s, idx) => `<div class="suggest-chip" data-suggest-idx="${idx}">${escapeHtml(s)}</div>`).join('')
+          : '<span style="color:var(--dim);font-size:18px;">Gợi ý từ khóa sẽ hiện ở đây khi bạn nhập hoặc nói...</span>';
+      }
     }, 250);
   });
 
   document.addEventListener('keydown', (ev) => {
     if (ev.target?.id !== 'native-search-input') return;
-    if (ev.key === 'Enter') {
+    if (ev.key === 'Enter' || ev.keyCode === 13 || ev.keyCode === 65376) {
       ev.preventDefault();
       const q = ev.target.value.trim();
-      state.nativeInputActive = false;
-      state.nativeInputValue = '';
+      state.searchInputText = q;
+      ev.target.blur?.();
       if (q) runSearch(q);
-      else render();
-    } else if (ev.key === 'Escape' || ev.keyCode === 10009) {
+    } else if (ev.key === 'Escape' || ev.keyCode === 10009 || ev.keyCode === 65385) {
       ev.preventDefault();
-      state.nativeInputActive = false;
-      render();
+      ev.target.blur?.();
     }
   });
 }
@@ -1474,7 +1510,11 @@ function switchMainTab(navIdx) {
   if (!target) return;
   state.navIdx = navIdx;
   state.screen = target.id;
-  state.focusZone = target.id === 'SC_SEARCH' ? 'KB' : 'GRID';
+  state.focusZone = target.id === 'SC_SEARCH' ? 'SEARCH_INPUT' : 'GRID';
+  if (target.id === 'SC_SEARCH' && !state.searchShowResults) {
+    state.searchInputBtn = 0;
+    state.pendingFocusSearchInput = true;
+  }
   state.gridIdx = 0;
 
   if (target.id === 'SC_CHANNEL' && !state.channelInfo) {
@@ -1540,7 +1580,7 @@ function handleAction(action) {
     if (!hasMiniPlayer()) { state.focusZone = 'NAV'; render(); return; }
     if (action === 'LEFT') state.miniBtnIdx = Math.max(0, state.miniBtnIdx - 1);
     else if (action === 'RIGHT') state.miniBtnIdx = Math.min(2, state.miniBtnIdx + 1);
-    else if (action === 'UP') state.focusZone = state.screen === 'SC_SEARCH' && !state.searchShowResults ? 'KB' : 'GRID';
+    else if (action === 'UP') state.focusZone = state.screen === 'SC_SEARCH' && !state.searchShowResults ? 'SEARCH_INPUT' : 'GRID';
     else if (action === 'DOWN') state.focusZone = 'NAV';
     else if (action === 'OK') {
       if (state.miniBtnIdx === 0) { reopenWatchFromMini(); return; }
@@ -1556,7 +1596,7 @@ function handleAction(action) {
     else if (action === 'RIGHT') state.navIdx = Math.min(NAV_TABS.length - 1, state.navIdx + 1);
     else if (action === 'UP') {
       if (hasMiniPlayer()) { state.focusZone = 'MINI'; state.miniBtnIdx = 0; }
-      else state.focusZone = state.screen === 'SC_SEARCH' && !state.searchShowResults ? 'KB' : 'GRID';
+      else state.focusZone = state.screen === 'SC_SEARCH' && !state.searchShowResults ? 'SEARCH_INPUT' : 'GRID';
     }
     else if (action === 'OK') switchMainTab(state.navIdx);
     render();
@@ -1608,13 +1648,15 @@ function handleAction(action) {
       voiceCtrl.stop();
       return;
     }
-    if (state.nativeInputActive && action === 'BACK') {
-      state.nativeInputActive = false;
-      render();
-      return;
-    }
     if (state.searchShowResults) {
-      if (action === 'BACK') { state.searchShowResults = false; state.focusZone = 'KB'; render(); return; }
+      if (action === 'BACK') {
+        state.searchShowResults = false;
+        state.focusZone = 'SEARCH_INPUT';
+        state.searchInputBtn = 0;
+        state.pendingFocusSearchInput = true;
+        render();
+        return;
+      }
       const mv = moveGridIndex(state.gridIdx, action, state.searchResults.length, 4);
       if (mv.edge === 'DOWN') focusBottomFromContent();
       else if (action === 'OK' && state.searchResults[state.gridIdx]) {
@@ -1629,60 +1671,29 @@ function handleAction(action) {
       return;
     }
 
-    if (state.focusZone === 'KB') {
-      if (action === 'UP') {
-        if (state.kbRow === 0 && state.searchSuggests.length) state.focusZone = 'SUGGEST';
-        else state.kbRow = Math.max(0, state.kbRow - 1);
-      } else if (action === 'DOWN') {
-        if (state.kbRow === KB_ROWS.length - 1) focusBottomFromContent();
-        else state.kbRow++;
-      } else if (action === 'LEFT') {
-        state.kbCol = Math.max(0, state.kbCol - 1);
-      } else if (action === 'RIGHT') {
-        if (state.kbCol === KB_ROWS[state.kbRow].length - 1 && store.getSearches().length) {
-          state.focusZone = 'RECENT';
-          state.recentIdx = 0;
-        } else {
-          state.kbCol = Math.min(KB_ROWS[state.kbRow].length - 1, state.kbCol + 1);
-        }
-      } else if (action === 'BACK') {
-        if (state.searchRaw.length) state.searchRaw = state.searchRaw.slice(0, -1);
-        else state.focusZone = 'NAV';
+    if (state.focusZone === 'SEARCH_INPUT') {
+      if (action === 'LEFT') state.searchInputBtn = Math.max(0, (state.searchInputBtn || 0) - 1);
+      else if (action === 'RIGHT') state.searchInputBtn = Math.min(2, (state.searchInputBtn || 0) + 1);
+      else if (action === 'DOWN') {
+        if (state.searchSuggests.length) { state.focusZone = 'SUGGEST'; state.suggestIdx = 0; }
+        else if (store.getSearches().length) { state.focusZone = 'RECENT'; state.recentIdx = 0; }
+        else focusBottomFromContent();
       } else if (action === 'OK') {
-        const k = KB_ROWS[state.kbRow][state.kbCol];
-        if (k === '⌫') state.searchRaw = state.searchRaw.slice(0, -1);
-        else if (k === 'XÓA') state.searchRaw = '';
-        else if (k === 'SPACE') state.searchRaw += ' ';
-        else if (k === 'TELEX') store.updateSettings({ telex: !store.getSettings().telex });
-        else if (k === 'LỌC') {
-          state.modal = {
-            type: 'LIST',
-            title: 'Bộ lọc tìm kiếm',
-            idx: 0,
-            options: [
-              { label: 'Mặc định (Liên quan nhất)', onSelect() { state.searchFilterSp = ''; state.modal = null; render(); } },
-              { label: 'Mới nhất (Ngày tải lên)', onSelect() { state.searchFilterSp = 'CAISAhAB'; state.modal = null; render(); } },
-              { label: 'Video dài (> 20 phút)', onSelect() { state.searchFilterSp = 'EgIYAg%3D%3D'; state.modal = null; render(); } },
-              { label: 'Đang phát trực tiếp (Live)', onSelect() { state.searchFilterSp = 'EgJAAQ%3D%3D'; state.modal = null; render(); } },
-            ],
-          };
-        } else if (k === 'NÓI') {
-          triggerVoiceSearch();
+        const btn = state.searchInputBtn || 0;
+        if (btn === 0) {
+          document.getElementById('native-search-input')?.focus?.();
           return;
-        } else if (k === 'TÌM KIẾM') {
-          runSearch(telexCompose(state.searchRaw, store.getSettings().telex));
-          return;
-        } else {
-          state.searchRaw += k;
         }
-        clearTimeout(suggestTimer);
-        const composed = telexCompose(state.searchRaw, store.getSettings().telex);
-        suggestTimer = setTimeout(async () => {
-          state.searchSuggests = await fetchSuggestions(composed);
-          if (state.screen === 'SC_SEARCH' && !state.searchShowResults) render();
-        }, 250);
+        if (btn === 1) {
+          const val = document.getElementById('native-search-input')?.value ?? state.searchInputText;
+          runSearch(val);
+          return;
+        }
+        if (btn === 2) {
+          openSearchFilterModal();
+          return;
+        }
       }
-      state.kbCol = Math.min(state.kbCol, KB_ROWS[state.kbRow].length - 1);
       render();
       return;
     }
@@ -1690,8 +1701,11 @@ function handleAction(action) {
     if (state.focusZone === 'SUGGEST') {
       if (action === 'LEFT') state.suggestIdx = Math.max(0, state.suggestIdx - 1);
       else if (action === 'RIGHT') state.suggestIdx = Math.min(state.searchSuggests.length - 1, state.suggestIdx + 1);
-      else if (action === 'DOWN') state.focusZone = 'KB';
-      else if (action === 'OK' && state.searchSuggests[state.suggestIdx]) {
+      else if (action === 'UP') { state.focusZone = 'SEARCH_INPUT'; state.searchInputBtn = 0; }
+      else if (action === 'DOWN') {
+        if (store.getSearches().length) { state.focusZone = 'RECENT'; state.recentIdx = 0; }
+        else focusBottomFromContent();
+      } else if (action === 'OK' && state.searchSuggests[state.suggestIdx]) {
         runSearch(state.searchSuggests[state.suggestIdx]);
         return;
       }
@@ -1701,12 +1715,17 @@ function handleAction(action) {
 
     if (state.focusZone === 'RECENT') {
       const rec = store.getSearches();
-      if (action === 'UP') state.recentIdx = Math.max(0, state.recentIdx - 1);
-      else if (action === 'DOWN') {
-        if (state.recentIdx + 1 < Math.min(8, rec.length)) state.recentIdx++;
+      const maxRec = Math.min(8, rec.length);
+      if (action === 'LEFT') state.recentIdx = Math.max(0, state.recentIdx - 1);
+      else if (action === 'RIGHT') state.recentIdx = Math.min(maxRec - 1, state.recentIdx + 1);
+      else if (action === 'UP') {
+        if (state.recentIdx - 2 >= 0) state.recentIdx -= 2;
+        else if (state.searchSuggests.length) { state.focusZone = 'SUGGEST'; state.suggestIdx = 0; }
+        else { state.focusZone = 'SEARCH_INPUT'; state.searchInputBtn = 0; }
+      } else if (action === 'DOWN') {
+        if (state.recentIdx + 2 < maxRec) state.recentIdx += 2;
         else focusBottomFromContent();
-      } else if (action === 'LEFT') state.focusZone = 'KB';
-      else if (action === 'OK' && rec[state.recentIdx]) {
+      } else if (action === 'OK' && rec[state.recentIdx]) {
         runSearch(rec[state.recentIdx]);
         return;
       }
