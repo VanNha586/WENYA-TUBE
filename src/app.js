@@ -1,6 +1,7 @@
 // Wenya-Tube Main Application Controller (1920x1080 Samsung Tizen TV)
 import { createStore, THEME_NAMES } from './store.js';
 import { attachRemoteController } from './ui/remote.js';
+import { createVoiceSearchController } from './ui/voice-search.js';
 import { telexCompose } from './ui/telex.js';
 import { escapeHtml, formatDuration } from './ui/formatters.js';
 import { moveGridIndex, filterVideosForKids, isKidsQueryBlocked } from './ui/nav-state.js';
@@ -44,6 +45,44 @@ const OSD_BUTTONS = [
 
 const store = createStore();
 const prefetch = createPrefetchManager();
+
+const voiceCtrl = createVoiceSearchController({
+  onStart() {
+    state.voiceListening = true;
+    state.voiceInterim = '';
+    render();
+  },
+  onInterim(text) {
+    state.voiceInterim = text;
+    render();
+  },
+  onResult(transcript) {
+    state.voiceListening = false;
+    state.voiceInterim = '';
+    state.searchRaw = '';
+    runSearch(transcript);
+  },
+  onError(msg) {
+    state.voiceListening = false;
+    state.voiceInterim = '';
+    showToast(msg, 3000);
+    render();
+  },
+  onEnd() {
+    if (state.voiceListening) {
+      state.voiceListening = false;
+      state.voiceInterim = '';
+      render();
+    }
+  },
+});
+
+function triggerVoiceSearch() {
+  if (state.screen !== 'SC_SEARCH') {
+    switchMainTab(1);
+  }
+  voiceCtrl.toggle();
+}
 
 const els = {
   body: document.body,
@@ -114,6 +153,8 @@ const state = {
   suggestIdx: 0,
   recentIdx: 0,
   searchBarIdx: 0,
+  voiceListening: false,
+  voiceInterim: '',
 
   // Channel
   channelInfo: null,
@@ -444,8 +485,26 @@ function render() {
 
 function setupMouseClicks() {
   document.addEventListener('click', (ev) => {
-    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], #watch-player-slot, .btn-follow, .modal-opt');
+    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], [data-voice-btn], [data-search-edit], [data-kb-r], #watch-player-slot, .btn-follow, .modal-opt');
     if (!t) return;
+
+    if (t.matches('[data-voice-btn]')) {
+      triggerVoiceSearch();
+      return;
+    }
+    if (t.matches('[data-search-edit]')) {
+      state.searchShowResults = false;
+      state.focusZone = 'KB';
+      render();
+      return;
+    }
+    if (t.matches('[data-kb-r]')) {
+      state.focusZone = 'KB';
+      state.kbRow = Number(t.dataset.kbR);
+      state.kbCol = Number(t.dataset.kbC);
+      handleAction('OK');
+      return;
+    }
 
     if (t.matches('[data-mini-act]')) {
       const act = t.dataset.miniAct;
@@ -1339,6 +1398,7 @@ function handleAction(action) {
     renderMiniPlayer();
     return;
   }
+  if (action === 'VOICE') { triggerVoiceSearch(); return; }
   if (action === 'RED') { switchMainTab(1); return; }
   if (action === 'BLUE') { switchMainTab(4); return; }
   if (action === 'GREEN' && state.screen === 'SC_HOME') { loadHomeChip(state.homeChipIdx, { forceRefresh: true }); return; }
@@ -1415,6 +1475,10 @@ function handleAction(action) {
   }
 
   if (state.screen === 'SC_SEARCH') {
+    if (state.voiceListening && action === 'BACK') {
+      voiceCtrl.stop();
+      return;
+    }
     if (state.searchShowResults) {
       if (action === 'BACK') { state.searchShowResults = false; state.focusZone = 'KB'; render(); return; }
       const mv = moveGridIndex(state.gridIdx, action, state.searchResults.length, 4);
@@ -1468,6 +1532,9 @@ function handleAction(action) {
               { label: 'Đang phát trực tiếp (Live)', onSelect() { state.searchFilterSp = 'EgJAAQ%3D%3D'; state.modal = null; render(); } },
             ],
           };
+        } else if (k === 'NÓI') {
+          triggerVoiceSearch();
+          return;
         } else if (k === 'TÌM KIẾM') {
           runSearch(telexCompose(state.searchRaw, store.getSettings().telex));
           return;

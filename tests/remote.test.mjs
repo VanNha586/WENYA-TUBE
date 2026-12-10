@@ -16,6 +16,8 @@ test('mapKeyEventToAction maps Samsung Tizen TV keyCodes and PC keys', () => {
   assert.equal(mapKeyEventToAction({ keyCode: 404 }), 'GREEN');
   assert.equal(mapKeyEventToAction({ keyCode: 405 }), 'YELLOW');
   assert.equal(mapKeyEventToAction({ keyCode: 406 }), 'BLUE');
+  assert.equal(mapKeyEventToAction({ keyCode: 10225 }), 'VOICE');
+  assert.equal(mapKeyEventToAction({ key: 'v' }), 'VOICE');
   assert.equal(mapKeyEventToAction({ keyCode: 53 }), 'DIGIT_5');
 });
 

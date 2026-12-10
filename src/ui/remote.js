@@ -22,6 +22,11 @@ export function registerSamsungTvKeys(tizenObj = globalThis.tizen) {
     const dev = tizenObj?.tvinputdevice;
     if (dev && typeof dev.registerKeyBatch === 'function') {
       dev.registerKeyBatch(TIZEN_KEYS_TO_REGISTER);
+      try {
+        if (typeof dev.registerKey === 'function') dev.registerKey('Search');
+      } catch {
+        // Ignore if Search/Voice hardware key is reserved by system
+      }
       return true;
     }
   } catch {
@@ -59,6 +64,7 @@ export function mapKeyEventToAction(ev) {
     case 405: return 'YELLOW';
     case 406: return 'BLUE';
     case 457: return 'INFO';
+    case 10225: return 'VOICE'; // Samsung Remote Search / Mic
     default: break;
   }
 
@@ -82,6 +88,7 @@ export function mapKeyEventToAction(ev) {
     case 'y': return 'YELLOW';
     case 'b': return 'BLUE';
     case 'i': return 'INFO';
+    case 'v': return 'VOICE';
     case '[': return 'RW';
     case ']': return 'FF';
     default: return null;

@@ -6,6 +6,8 @@ import { WATCH_ACTIONS } from '../src/ui/screens/watch.js';
 import { getSettingsRows } from '../src/ui/screens/settings-kids.js';
 import { createStore } from '../src/store.js';
 import { formatDuration, formatViews } from '../src/ui/formatters.js';
+import { KB_ROWS, renderSearchScreen } from '../src/ui/screens/search.js';
+import { createVoiceSearchController, isVoiceSearchSupported } from '../src/ui/voice-search.js';
 
 test('moveGridIndex navigates 4-column grid and reports edges properly', () => {
   assert.deepEqual(moveGridIndex(0, 'LEFT', 10, 4), { index: 0, edge: 'LEFT' });
@@ -97,4 +99,48 @@ test('Focus ring uses rounded box-shadow without outline-offset clipping in moda
   assert.match(focusedRule, /scroll-margin:\s*12px/);
   assert.match(css, /\.modal-list\s*\{[^}]*padding:\s*10px 12px/);
   assert.match(css, /\.video-grid\s*\{[^}]*padding:\s*10px 12px/);
+});
+
+test('Search screen renders remote mic button and voice controller handles interim and final results', () => {
+  assert.ok(KB_ROWS.some((row) => row.includes('NÓI')));
+  const store = createStore({ getItem: () => null, setItem() {} });
+  const html = renderSearchScreen({
+    focusZone: 'KB',
+    kbRow: 0,
+    kbCol: 0,
+    searchRaw: '',
+    searchSuggests: [],
+    searchShowResults: false,
+    voiceListening: false,
+    voiceInterim: '',
+  }, store);
+  assert.match(html, /data-voice-btn="1"/);
+  assert.match(html, /🎤 Nói/);
+
+  assert.equal(isVoiceSearchSupported({}), false);
+  assert.equal(isVoiceSearchSupported({ webkitSpeechRecognition: function () {} }), true);
+
+  let fakeInstance = null;
+  class FakeSpeechRecognition {
+    constructor() { fakeInstance = this; }
+    start() { this.onstart?.(); }
+    stop() { this.onend?.(); }
+  }
+
+  const events = [];
+  const ctrl = createVoiceSearchController({
+    onStart: () => events.push('start'),
+    onInterim: (t) => events.push(`interim:${t}`),
+    onResult: (t) => events.push(`result:${t}`),
+    onEnd: () => events.push('end'),
+  }, { SpeechRecognitionCtor: FakeSpeechRecognition, lang: 'vi-VN' });
+
+  assert.equal(ctrl.start(), true);
+  assert.equal(ctrl.isListening(), true);
+  assert.equal(fakeInstance.lang, 'vi-VN');
+
+  fakeInstance.onresult({ results: [{ isFinal: false, 0: { transcript: 'nhạc' } }] });
+  fakeInstance.onresult({ results: [{ isFinal: true, 0: { transcript: 'nhạc trẻ remix' } }] });
+  assert.deepEqual(events, ['start', 'interim:nhạc', 'result:nhạc trẻ remix']);
+  assert.equal(ctrl.isListening(), false);
 });

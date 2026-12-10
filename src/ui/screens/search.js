@@ -7,7 +7,7 @@ export const KB_ROWS = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', '⌫'],
   ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'TELEX', 'LỌC'],
-  ['SPACE', 'XÓA', 'TÌM KIẾM'],
+  ['SPACE', 'XÓA', 'NÓI', 'TÌM KIẾM'],
 ];
 
 export function renderSearchScreen(state, store) {
@@ -25,7 +25,8 @@ export function renderSearchScreen(state, store) {
           </div>
         </div>
         <div class="page-actions">
-          <div class="pill-btn${state.focusZone === 'SEARCH_BAR' && state.searchBarIdx === 0 ? ' focused' : ''}">Sửa từ khóa</div>
+          <div class="pill-btn${state.focusZone === 'SEARCH_BAR' && state.searchBarIdx === 0 ? ' focused' : ''}" data-search-edit="1">Sửa từ khóa</div>
+          <div class="pill-btn${state.voiceListening ? ' listening' : ''}" data-voice-btn="1">${state.voiceListening ? '● Đang nghe...' : '🎤 Nói lại'}</div>
           <div class="pill-btn${state.focusZone === 'SEARCH_BAR' && state.searchBarIdx === 1 ? ' focused' : ''}">Bộ lọc</div>
         </div>
       </div>`;
@@ -58,6 +59,10 @@ export function renderSearchScreen(state, store) {
         if (key === 'SPACE') { cls += ' space'; label = 'Khoảng trắng'; }
         else if (key === 'TELEX') { cls += ' wide'; label = telexOn ? 'Telex: BẬT' : 'Telex: TẮT'; }
         else if (key === 'LỌC' || key === 'XÓA') { cls += ' wide'; }
+        else if (key === 'NÓI') {
+          cls += ` wide mic${state.voiceListening ? ' listening' : ''}`;
+          label = state.voiceListening ? '● Đang nghe' : '🎤 Nói';
+        }
         else if (key === 'TÌM KIẾM') { cls += ' wide accent'; }
         return `<div class="${cls}${isFocused ? ' focused' : ''}" data-kb-r="${rIdx}" data-kb-c="${cIdx}">${escapeHtml(label)}</div>`;
       }).join('')}
@@ -71,13 +76,18 @@ export function renderSearchScreen(state, store) {
       `).join('')
     : '<p style="color:var(--muted);font-size:18px;">Chưa có lịch sử tìm kiếm.</p>';
 
+  const displayInput = state.voiceListening
+    ? (state.voiceInterim || '🎤 Đang nghe... Hãy nói từ khóa cần tìm')
+    : composed;
+
   return `
     <div class="search-layout">
       <div class="search-top-bar">
-        <div class="search-input-box">${composed ? escapeHtml(composed) : '<span class="search-placeholder">Nhập từ khóa tìm kiếm YouTube...</span>'}</div>
+        <div class="search-input-box${state.voiceListening ? ' listening' : ''}">${displayInput ? escapeHtml(displayInput) : '<span class="search-placeholder">Nhập từ khóa tìm kiếm YouTube...</span>'}</div>
+        <button type="button" class="search-mic-btn${state.voiceListening ? ' listening' : ''}" data-voice-btn="1">${state.voiceListening ? '● Đang nghe...' : '🎤 Nói (Mic)'}</button>
         <div class="search-telex-pill${telexOn ? '' : ' off'}">${telexOn ? 'Gõ Telex: BẬT' : 'Telex: TẮT'}</div>
       </div>
-      <div class="search-suggest-row">${suggests || '<span style="color:var(--dim);font-size:18px;">Gợi ý từ khóa sẽ hiện ở đây khi bạn gõ...</span>'}</div>
+      <div class="search-suggest-row">${suggests || `<span style="color:var(--dim);font-size:18px;">${state.voiceListening ? 'Đang thu âm từ Micro remote/thiết bị · Bấm Nói hoặc Back để dừng' : 'Gợi ý từ khóa sẽ hiện ở đây khi bạn gõ hoặc bấm 🎤 Nói...'}</span>`}</div>
       <div class="search-body">
         <div class="kb-panel">${kbHtml}</div>
         <div class="recent-panel">
