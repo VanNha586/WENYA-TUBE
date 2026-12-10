@@ -450,18 +450,7 @@ html, body {
   background: var(--mustard); color: #16141C;
 }
 .search-telex-pill.off { background: var(--raised); color: var(--muted); }
-.search-mic-btn {
-  padding: 6px 16px; border-radius: 8px; font-size: 17px; font-weight: 800; cursor: pointer;
-  background: var(--raised); color: var(--mustard); border: 2px solid var(--mustard);
-  flex-shrink: 0;
-}
-.search-mic-btn.listening,
-.kb-key.mic.listening,
-.pill-btn.listening {
-  background: var(--tomato); color: #16141C; border-color: var(--tomato);
-}
 .search-input-box.listening { color: var(--mustard); }
-.kb-key.mic { border-color: var(--mustard); color: var(--mustard); }
 
 .search-suggest-row { display: flex; gap: 12px; overflow: hidden; min-height: 52px; padding: 6px 8px; align-items: center; }
 .suggest-chip {

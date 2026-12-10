@@ -485,13 +485,9 @@ function render() {
 
 function setupMouseClicks() {
   document.addEventListener('click', (ev) => {
-    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], [data-voice-btn], [data-search-edit], [data-kb-r], #watch-player-slot, .btn-follow, .modal-opt');
+    const t = ev.target?.closest?.('[data-chip-idx], [data-grid-idx], [data-nav-idx], [data-watch-act], [data-next-idx], [data-set-idx], [data-mini-act], [data-search-edit], [data-kb-r], #watch-player-slot, .btn-follow, .modal-opt');
     if (!t) return;
 
-    if (t.matches('[data-voice-btn]')) {
-      triggerVoiceSearch();
-      return;
-    }
     if (t.matches('[data-search-edit]')) {
       state.searchShowResults = false;
       state.focusZone = 'KB';
@@ -1532,9 +1528,6 @@ function handleAction(action) {
               { label: 'Đang phát trực tiếp (Live)', onSelect() { state.searchFilterSp = 'EgJAAQ%3D%3D'; state.modal = null; render(); } },
             ],
           };
-        } else if (k === 'NÓI') {
-          triggerVoiceSearch();
-          return;
         } else if (k === 'TÌM KIẾM') {
           runSearch(telexCompose(state.searchRaw, store.getSettings().telex));
           return;

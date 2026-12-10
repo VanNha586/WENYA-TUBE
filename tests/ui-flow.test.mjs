@@ -101,8 +101,8 @@ test('Focus ring uses rounded box-shadow without outline-offset clipping in moda
   assert.match(css, /\.video-grid\s*\{[^}]*padding:\s*10px 12px/);
 });
 
-test('Search screen renders remote mic button and voice controller handles interim and final results', () => {
-  assert.ok(KB_ROWS.some((row) => row.includes('NÓI')));
+test('Search screen hides on-screen mic button while voice controller handles remote mic input', () => {
+  assert.equal(KB_ROWS.some((row) => row.includes('NÓI')), false);
   const store = createStore({ getItem: () => null, setItem() {} });
   const html = renderSearchScreen({
     focusZone: 'KB',
@@ -114,8 +114,20 @@ test('Search screen renders remote mic button and voice controller handles inter
     voiceListening: false,
     voiceInterim: '',
   }, store);
-  assert.match(html, /data-voice-btn="1"/);
-  assert.match(html, /🎤 Nói/);
+  assert.equal(html.includes('data-voice-btn'), false);
+  assert.equal(html.includes('🎤'), false);
+
+  const listeningHtml = renderSearchScreen({
+    focusZone: 'KB',
+    kbRow: 0,
+    kbCol: 0,
+    searchRaw: '',
+    searchSuggests: [],
+    searchShowResults: false,
+    voiceListening: true,
+    voiceInterim: 'nhạc trẻ',
+  }, store);
+  assert.match(listeningHtml, /nhạc trẻ/);
 
   assert.equal(isVoiceSearchSupported({}), false);
   assert.equal(isVoiceSearchSupported({ webkitSpeechRecognition: function () {} }), true);
