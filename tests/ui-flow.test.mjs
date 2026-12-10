@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { moveGridIndex, filterVideosForKids, isKidsQueryBlocked } from '../src/ui/nav-state.js';
 import { WATCH_ACTIONS } from '../src/ui/screens/watch.js';
 import { getSettingsRows } from '../src/ui/screens/settings-kids.js';
@@ -53,4 +54,17 @@ test('OTA settings row does not expose GitHub repo suffix', () => {
   assert.ok(otaRow);
   assert.equal(otaRow.desc.includes('GitHub'), false);
   assert.equal(otaRow.desc.includes('VanNha586'), false);
+});
+
+test('Quality modal and Watch screen layout allow vertical scrolling on small viewports', () => {
+  const css = readFileSync('src/ui/themes.css', 'utf8');
+  const distCss = readFileSync('dist/app.css', 'utf8');
+  assert.equal(css, distCss);
+  assert.match(css, /\.modal-box\s*\{[^}]*90vh/);
+  assert.match(css, /\.modal-list\s*\{[^}]*overflow-y:\s*auto/);
+  assert.match(css, /\.watch-layout\s*\{[^}]*overflow-y:\s*auto/);
+  assert.match(css, /\.watch-info\s*\{[^}]*overflow-y:\s*auto/);
+
+  const appJs = readFileSync('src/app.js', 'utf8');
+  assert.match(appJs, /state\.modal\s*\?\s*els\.modalLayer\.querySelector\('\.focused'\)/);
 });

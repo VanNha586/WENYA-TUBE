@@ -290,7 +290,7 @@ function renderModal() {
   if (m.type === 'TEXT_INPUT') {
     const composed = telexCompose(m.raw, store.getSettings().telex);
     els.modalLayer.innerHTML = `
-      <div class="modal-box" style="width:920px;">
+      <div class="modal-box" style="width:min(920px, 94vw);">
         <div class="modal-title">${escapeHtml(m.title)}</div>
         <div class="modal-sub">${escapeHtml(m.subtitle || 'Dùng bàn phím trên màn hình hoặc phím số')}</div>
         <div class="search-top-bar"><div class="search-input-box">${escapeHtml(composed || ' ')}</div></div>
@@ -347,7 +347,9 @@ function render() {
   renderModal();
   requestAnimationFrame(() => {
     positionPlayerLayer();
-    const focused = els.viewport.querySelector('.focused');
+    const focused = state.modal
+      ? els.modalLayer.querySelector('.focused')
+      : els.viewport.querySelector('.focused');
     focused?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   });
 }
@@ -409,6 +411,10 @@ function setupMouseClicks() {
       }
     }
   });
+
+  els.viewport?.addEventListener('scroll', () => {
+    if (state.screen === 'SC_WATCH') positionPlayerLayer();
+  }, { passive: true, capture: true });
 }
 
 function schedulePrefetchForFocused() {

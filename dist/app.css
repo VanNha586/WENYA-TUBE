@@ -236,7 +236,11 @@ html, body {
 }
 
 /* Watch Screen (Phương án B: Intermediate Page) */
-.watch-layout { display: flex; flex-direction: column; height: 100%; gap: clamp(10px, 1.5vh, 18px); min-height: 0; }
+.watch-layout {
+  display: flex; flex-direction: column; height: 100%; gap: clamp(10px, 1.5vh, 18px);
+  min-height: 0; overflow-y: auto; scrollbar-width: none;
+}
+.watch-layout::-webkit-scrollbar { display: none; }
 .watch-top { display: flex; gap: clamp(14px, 1.5vw, 28px); height: 55%; min-height: 240px; flex-shrink: 0; }
 .watch-player-slot {
   width: 52%; height: 100%; border-radius: 16px; background: #000;
@@ -248,7 +252,11 @@ html, body {
   background: rgba(22, 20, 28, 0.85); border: 2px solid var(--mustard); color: var(--mustard);
   font-size: 16px; font-weight: 700; padding: 5px 12px; border-radius: 8px;
 }
-.watch-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.watch-info {
+  flex: 1; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: none;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.watch-info::-webkit-scrollbar { display: none; }
 .watch-title {
   font-size: clamp(18px, 1.5vw, 28px); font-weight: 700; line-height: 1.28; color: var(--ink);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -480,7 +488,7 @@ html, body {
 .pill-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 /* Settings & Kids Rows */
-.settings-wrap { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 6px; scrollbar-width: none; }
+.settings-wrap { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 6px; scrollbar-width: none; }
 .settings-wrap::-webkit-scrollbar { display: none; }
 .setting-row {
   display: flex; align-items: center; justify-content: space-between;
@@ -494,15 +502,19 @@ html, body {
 .modal-layer {
   position: fixed; inset: 0; z-index: 90; background: rgba(10, 8, 16, 0.84);
   display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow-y: auto;
 }
 .modal-box {
-  width: 760px; max-height: 820px; background: var(--bg); border: 4px solid var(--mustard);
+  width: min(760px, 92vw); max-height: min(820px, 90vh); background: var(--bg); border: 4px solid var(--mustard);
   border-radius: 18px; padding: 28px; box-shadow: 12px 12px 0 #000;
   display: flex; flex-direction: column; gap: 16px;
 }
 .modal-title { font-size: 28px; font-weight: 800; }
 .modal-sub { font-size: 18px; color: var(--muted); }
-.modal-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 540px; padding: 4px; }
+.modal-list {
+  display: flex; flex-direction: column; gap: 10px;
+  flex: 1; min-height: 0; overflow-y: auto; max-height: min(540px, 60vh); padding: 4px;
+}
 .modal-opt {
   padding: 14px 18px; border-radius: 12px; background: var(--surface);
   border: 2px solid var(--line); font-size: 21px; font-weight: 600;
