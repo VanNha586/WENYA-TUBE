@@ -1416,6 +1416,22 @@ function handleAction(action) {
     return;
   }
   if (action === 'VOICE') { triggerVoiceSearch(); return; }
+  if (action === 'CH_UP') {
+    const chips = store.getVisibleChips();
+    const nextIdx = (state.homeChipIdx + 1) % chips.length;
+    if (state.screen !== 'SC_HOME') {
+      state.navIdx = 0;
+      state.screen = 'SC_HOME';
+      state.focusZone = 'GRID';
+      state.gridIdx = 0;
+    }
+    loadHomeChip(nextIdx);
+    return;
+  }
+  if (action === 'CH_DOWN') {
+    switchMainTab((state.navIdx + 1) % NAV_TABS.length);
+    return;
+  }
   if (action === 'RED') { switchMainTab(1); return; }
   if (action === 'BLUE') { switchMainTab(4); return; }
   if (action === 'GREEN' && state.screen === 'SC_HOME') { loadHomeChip(state.homeChipIdx, { forceRefresh: true }); return; }
@@ -1449,8 +1465,6 @@ function handleAction(action) {
 
   if (state.screen === 'SC_HOME') {
     const chips = store.getVisibleChips();
-    if (action === 'CH_UP') { loadHomeChip((state.homeChipIdx + 1) % chips.length); return; }
-    if (action === 'CH_DOWN') { loadHomeChip((state.homeChipIdx - 1 + chips.length) % chips.length); return; }
 
     if (state.focusZone === 'CHIPS') {
       if (action === 'LEFT' && state.homeChipIdx > 0) loadHomeChip(state.homeChipIdx - 1);

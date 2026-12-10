@@ -157,3 +157,11 @@ test('Search screen hides on-screen mic button while voice controller handles re
   assert.deepEqual(events, ['start', 'interim:nhạc', 'result:nhạc trẻ remix']);
   assert.equal(ctrl.isListening(), false);
 });
+
+test('CH_UP cycles Home chips and CH_DOWN cycles bottom navigation tabs', () => {
+  const appJs = readFileSync('src/app.js', 'utf8');
+  const chUpMatch = appJs.match(/if \(action === 'CH_UP'\) \{[\s\S]*?loadHomeChip\(nextIdx\);[\s\S]*?\}/);
+  const chDownMatch = appJs.match(/if \(action === 'CH_DOWN'\) \{[\s\S]*?switchMainTab\(\(state\.navIdx \+ 1\) % NAV_TABS\.length\);[\s\S]*?\}/);
+  assert.ok(chUpMatch);
+  assert.ok(chDownMatch);
+});

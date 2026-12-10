@@ -61,7 +61,7 @@ const manifest = {
   version: APP_VERSION,
   minWgtVersion: WGT_VERSION,
   publishedAt: new Date().toISOString(),
-  notes: 'Thu nhỏ video thành thanh ngang khi bấm Back, cuộn chọn độ phân giải, sửa viền focus bo tròn, tìm kiếm giọng nói qua mic remote & căn chỉnh bàn phím.',
+  notes: 'Gạt CH lên đổi tab Trang chủ (Dành cho bạn, Đăng ký, Xem tiếp...), gạt CH xuống chuyển mục chính (Trang chủ, Tìm kiếm, Kênh, Thư viện, Cài đặt).',
   wgtUrl: `https://github.com/${OTA_REPO}/raw/main/release/WenyaTube.wgt`,
   files: {
     appJs: `https://raw.githubusercontent.com/${OTA_REPO}/main/dist/app.js`,
