@@ -1418,14 +1418,19 @@ function handleAction(action) {
   if (action === 'VOICE') { triggerVoiceSearch(); return; }
   if (action === 'CH_UP') {
     const chips = store.getVisibleChips();
-    const nextIdx = (state.homeChipIdx + 1) % chips.length;
     if (state.screen !== 'SC_HOME') {
       state.navIdx = 0;
       state.screen = 'SC_HOME';
-      state.focusZone = 'GRID';
-      state.gridIdx = 0;
+      state.focusZone = 'CHIPS';
+      render();
+      return;
     }
-    loadHomeChip(nextIdx);
+    if (state.focusZone !== 'CHIPS') {
+      state.focusZone = 'CHIPS';
+      render();
+      return;
+    }
+    loadHomeChip((state.homeChipIdx + 1) % chips.length);
     return;
   }
   if (action === 'CH_DOWN') {
@@ -1435,7 +1440,7 @@ function handleAction(action) {
       render();
       return;
     }
-    if (state.focusZone === 'MINI') {
+    if (state.focusZone !== 'NAV') {
       state.focusZone = 'NAV';
       render();
       return;
@@ -1502,9 +1507,7 @@ function handleAction(action) {
     }
 
     const mv = moveGridIndex(state.gridIdx, action, state.homeItems.length, 4);
-    if (mv.edge === 'UP') state.focusZone = 'CHIPS';
-    else if (mv.edge === 'DOWN') focusBottomFromContent();
-    else if (action === 'OK' && state.homeItems[state.gridIdx]) {
+    if (action === 'OK' && state.homeItems[state.gridIdx]) {
       playVideo(state.homeItems[state.gridIdx], { queue: state.homeItems.slice(state.gridIdx + 1) });
       return;
     } else if (action === 'OK_LONG' && state.homeItems[state.gridIdx]) {

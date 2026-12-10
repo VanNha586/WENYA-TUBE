@@ -61,7 +61,7 @@ const manifest = {
   version: APP_VERSION,
   minWgtVersion: WGT_VERSION,
   publishedAt: new Date().toISOString(),
-  notes: 'Thêm phím 🎤 Nói trực tiếp trên bàn phím Tìm kiếm để thu âm tìm video trong app trên Tivi.',
+  notes: 'Trang chủ giữ D-pad trong danh sách video; bấm CH_UP lên thanh Dành cho bạn/Đăng ký, CH_DOWN xuống mini-player/thanh điều hướng và dùng Trái/Phải để chọn.',
   wgtUrl: `https://github.com/${OTA_REPO}/raw/main/release/WenyaTube.wgt`,
   files: {
     appJs: `https://raw.githubusercontent.com/${OTA_REPO}/main/dist/app.js`,

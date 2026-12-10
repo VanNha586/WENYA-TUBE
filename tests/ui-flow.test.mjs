@@ -157,10 +157,15 @@ test('Search screen renders compact on-screen mic key and voice controller handl
   assert.equal(ctrl.isListening(), false);
 });
 
-test('CH_UP cycles Home chips and CH_DOWN visits mini-player first when active before cycling nav tabs', () => {
+test('CH_UP focuses CHIPS and CH_DOWN focuses MINI/NAV for Left/Right navigation, while Home GRID stays in cards', () => {
   const appJs = readFileSync('src/app.js', 'utf8');
-  const chUpMatch = appJs.match(/if \(action === 'CH_UP'\) \{[\s\S]*?loadHomeChip\(nextIdx\);[\s\S]*?\}/);
-  const chDownMatch = appJs.match(/if \(action === 'CH_DOWN'\) \{[\s\S]*?hasMiniPlayer\(\)[\s\S]*?switchMainTab\(\(state\.navIdx \+ 1\) % NAV_TABS\.length\);[\s\S]*?\}/);
+  const chUpMatch = appJs.match(/if \(action === 'CH_UP'\) \{[\s\S]*?state\.focusZone = 'CHIPS';[\s\S]*?\}/);
+  const chDownMatch = appJs.match(/if \(action === 'CH_DOWN'\) \{[\s\S]*?hasMiniPlayer\(\)[\s\S]*?state\.focusZone = 'NAV';[\s\S]*?\}/);
   assert.ok(chUpMatch);
   assert.ok(chDownMatch);
+
+  const homeBlock = appJs.match(/if \(state\.screen === 'SC_HOME'\) \{[\s\S]*?if \(state\.screen === 'SC_SEARCH'\)/)?.[0] || '';
+  assert.ok(homeBlock.length > 0);
+  assert.equal(homeBlock.includes("mv.edge === 'UP'"), false);
+  assert.equal(homeBlock.includes("mv.edge === 'DOWN'"), false);
 });
